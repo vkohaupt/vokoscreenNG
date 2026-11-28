@@ -67,22 +67,22 @@
     <name>QvkImageFromTabs</name>
     <message>
         <source>No filemanager found.</source>
-        <translation>Nije pronađen nijedan upravitelj datoteka.</translation>
+        <translation>Nije pronađen nijedan upravitelj fajlova.</translation>
     </message>
     <message>
         <source>Please install a filemanager.</source>
-        <translation>Molimo instalirajte upravitelj datoteka.</translation>
+        <translation>Molimo instalirajte upravitelj fajlova.</translation>
     </message>
 </context>
 <context>
     <name>QvkImageFromTabs_wl</name>
     <message>
         <source>No filemanager found.</source>
-        <translation>Nije pronađen nijedan upravitelj datoteka.</translation>
+        <translation>Nije pronađen nijedan upravitelj fajlova.</translation>
     </message>
     <message>
         <source>Please install a filemanager.</source>
-        <translation>Molimo instalirajte upravitelj datoteka.</translation>
+        <translation>Molimo instalirajte upravitelj fajlova.</translation>
     </message>
 </context>
 <context>
@@ -97,7 +97,7 @@
     </message>
     <message>
         <source>The free disk space limit is reached.</source>
-        <translation>Dostignut je limit slobodnog prostora na disku.</translation>
+        <translation>Dostignuto je ograničenje slobodnog prostora na disku.</translation>
     </message>
     <message>
         <source>Limit of free disk space</source>
@@ -117,11 +117,11 @@
     <message>
         <source>No filemanager found.</source>
         <extracomment>Display a MessageBox, if not found a filemanager.</extracomment>
-        <translation>Nije pronađen nijedan upravitelj datoteka.</translation>
+        <translation>Nije pronađen nijedan upravitelj fajlova.</translation>
     </message>
     <message>
         <source>Please install a filemanager.</source>
-        <translation>Molimo instalirajte upravitelj datoteka.</translation>
+        <translation>Molimo instalirajte upravitelj fajlova.</translation>
     </message>
     <message>
         <source>Sourcecode</source>
@@ -160,11 +160,11 @@
     </message>
     <message>
         <source>No filemanager found.</source>
-        <translation>Nije pronađen nijedan upravitelj datoteka.</translation>
+        <translation>Nije pronađen nijedan upravitelj fajlova.</translation>
     </message>
     <message>
         <source>Please install a filemanager.</source>
-        <translation>Molimo instalirajte upravitelj datoteka.</translation>
+        <translation>Molimo instalirajte upravitelj fajlova.</translation>
     </message>
 </context>
 <context>
@@ -185,25 +185,25 @@
     <name>QvkShowMessage_wl</name>
     <message>
         <source>Folder</source>
-        <translation>Mapa</translation>
+        <translation>Fascikla</translation>
     </message>
 </context>
 <context>
     <name>QvkSnapshot</name>
     <message>
         <source>No filemanager found.</source>
-        <translation>Nije pronađen nijedan upravitelj datoteka.</translation>
+        <translation>Nije pronađen nijedan upravitelj fajlova.</translation>
     </message>
     <message>
         <source>Please install a filemanager.</source>
-        <translation>Molimo instalirajte upravitelj datoteka.</translation>
+        <translation>Molimo instalirajte upravitelj fajlova.</translation>
     </message>
 </context>
 <context>
     <name>QvkSystray</name>
     <message>
         <source>Start</source>
-        <translation>Početak</translation>
+        <translation>Pokreni</translation>
     </message>
     <message>
         <source>Stop</source>
@@ -211,7 +211,7 @@
     </message>
     <message>
         <source>Pause</source>
-        <translation>Pauza</translation>
+        <translation>Pauziraj</translation>
     </message>
     <message>
         <source>Continue</source>
@@ -230,7 +230,7 @@
     <name>QvkSystray_wl</name>
     <message>
         <source>Start</source>
-        <translation>Početak</translation>
+        <translation>Pokreni</translation>
     </message>
     <message>
         <source>Stop</source>
@@ -238,7 +238,7 @@
     </message>
     <message>
         <source>Pause</source>
-        <translation>Pauza</translation>
+        <translation>Pauziraj</translation>
     </message>
     <message>
         <source>Continue</source>
@@ -289,11 +289,11 @@
     </message>
     <message>
         <source>Frames</source>
-        <translation>Okviri</translation>
+        <translation>Slika u sekundi</translation>
     </message>
     <message>
         <source>Videocodec</source>
-        <translation>Videokodek</translation>
+        <translation>Video kodek</translation>
     </message>
     <message>
         <source>Format</source>
@@ -301,11 +301,11 @@
     </message>
     <message>
         <source>Audiocodec</source>
-        <translation>Audiokodek</translation>
+        <translation>Audio kodek</translation>
     </message>
     <message>
         <source>Do not record mouse cursor</source>
-        <translation>Ne snimaj kursor miša</translation>
+        <translation>Ne snimaj pokazivač miša</translation>
     </message>
     <message>
         <source>Hour</source>
@@ -317,7 +317,7 @@
     </message>
     <message>
         <source>Start the timer</source>
-        <translation>Pokrenite tajmer</translation>
+        <translation>Pokreni tajmer</translation>
     </message>
     <message>
         <source>Stop recording after</source>
@@ -337,7 +337,7 @@
     </message>
     <message>
         <source>Videopath</source>
-        <translation>Putanja videa</translation>
+        <translation>Put za videozapise</translation>
     </message>
     <message>
         <source>Limit of free disk space</source>
@@ -345,15 +345,15 @@
     </message>
     <message>
         <source>Show in systray</source>
-        <translation>Prikaži u sistemskoj traci</translation>
+        <translation>Prikaži u traci sistema</translation>
     </message>
     <message>
         <source>Second wait before recording</source>
-        <translation>Sekundi čekanja prije snimanja</translation>
+        <translation>Čekanje prije snimanja u sekundama</translation>
     </message>
     <message>
         <source>Look for updates</source>
-        <translation>Potraži nadogradnje</translation>
+        <translation>Potraži ažuriranja</translation>
     </message>
     <message>
         <source>Help</source>
@@ -373,7 +373,7 @@
     </message>
     <message>
         <source>Start</source>
-        <translation>Početak</translation>
+        <translation>Pokreni</translation>
     </message>
     <message>
         <source>Stop</source>
@@ -381,7 +381,7 @@
     </message>
     <message>
         <source>Pause</source>
-        <translation>Pauza</translation>
+        <translation>Pauziraj</translation>
     </message>
     <message>
         <source>Continue</source>
@@ -393,7 +393,7 @@
     </message>
     <message>
         <source>Folder</source>
-        <translation>Mapa</translation>
+        <translation>Fascikla</translation>
     </message>
     <message>
         <source>Camera</source>
@@ -405,7 +405,7 @@
     </message>
     <message>
         <source>Open folder</source>
-        <translation>Otvori mapu</translation>
+        <translation>Otvori fasciklu</translation>
     </message>
     <message>
         <source>Minimized when recording starts</source>
@@ -433,11 +433,11 @@
     </message>
     <message>
         <source>Player</source>
-        <translation>Plej­er</translation>
+        <translation>Plejer</translation>
     </message>
     <message>
         <source>Log</source>
-        <translation>Log</translation>
+        <translation>Dnevnik rada</translation>
     </message>
     <message>
         <source>Automatically</source>
@@ -445,7 +445,7 @@
     </message>
     <message>
         <source>Create images of tabs </source>
-        <translation>Kreiraj slike kartica</translation>
+        <translation>Kreiraj slike kartica </translation>
     </message>
     <message>
         <source>License information</source>
@@ -453,11 +453,11 @@
     </message>
     <message>
         <source>ON</source>
-        <translation>UKLJ.</translation>
+        <translation>UKLJ</translation>
     </message>
     <message>
         <source>OFF</source>
-        <translation>ISKLJ.</translation>
+        <translation>ISKLJ</translation>
     </message>
     <message>
         <source>Global keyboard shortcuts</source>
@@ -473,7 +473,7 @@
     </message>
     <message>
         <source>If it shows assigned but does not work, it is being used by another program.</source>
-        <translation>Ako je prikazano da je dodijeljena ali ne radi, koristi je drugi program.</translation>
+        <translation>Ako je prikazano da je dodijeljena, ali ne radi, koristi je drugi program.</translation>
     </message>
     <message>
         <source>Snapshot</source>
@@ -481,7 +481,7 @@
     </message>
     <message>
         <source>Imagepath</source>
-        <translation>Putanja slike</translation>
+        <translation>Put za slike</translation>
     </message>
     <message>
         <source>Hide this window</source>
@@ -489,7 +489,7 @@
     </message>
     <message>
         <source>Seconds wait before recording</source>
-        <translation>Sekundi čekanja prije snimanja</translation>
+        <translation>Čekanje prije snimanja u sekundama</translation>
     </message>
     <message>
         <source>Window</source>
@@ -512,7 +512,7 @@
     </message>
     <message>
         <source>Create images of tabs </source>
-        <translation>Kreiraj slike kartica</translation>
+        <translation>Kreiraj slike kartica </translation>
     </message>
     <message>
         <source>License information</source>
@@ -520,11 +520,11 @@
     </message>
     <message>
         <source>ON</source>
-        <translation>UKLJ.</translation>
+        <translation>UKLJ</translation>
     </message>
     <message>
         <source>OFF</source>
-        <translation>ISKLJ.</translation>
+        <translation>ISKLJ</translation>
     </message>
     <message>
         <source>Record Time:</source>
@@ -556,11 +556,11 @@
     </message>
     <message>
         <source>Videocodec</source>
-        <translation>Videokodek</translation>
+        <translation>Video kodek</translation>
     </message>
     <message>
         <source>Frames</source>
-        <translation>Okviri</translation>
+        <translation>Slika u sekundi</translation>
     </message>
     <message>
         <source>Format</source>
@@ -576,7 +576,7 @@
     </message>
     <message>
         <source>Start</source>
-        <translation>Početak</translation>
+        <translation>Pokreni</translation>
     </message>
     <message>
         <source>Stop</source>
@@ -584,19 +584,19 @@
     </message>
     <message>
         <source>Folder</source>
-        <translation>Mapa</translation>
+        <translation>Fascikla</translation>
     </message>
     <message>
         <source>Do not record mouse cursor</source>
-        <translation>Ne snimaj kursor miša</translation>
+        <translation>Ne snimaj pokazivač miša</translation>
     </message>
     <message>
         <source>Audiocodec</source>
-        <translation>Audiokodek</translation>
+        <translation>Audio kodek</translation>
     </message>
     <message>
         <source>Videopath</source>
-        <translation>Putanja videa</translation>
+        <translation>Put za videozapise</translation>
     </message>
     <message>
         <source>Countdown</source>
@@ -612,7 +612,7 @@
     </message>
     <message>
         <source>Second wait before recording</source>
-        <translation>Sekundi čekanja prije snimanja</translation>
+        <translation>Čekanje prije snimanja u sekundama</translation>
     </message>
     <message>
         <source>Reset</source>
@@ -624,7 +624,7 @@
     </message>
     <message>
         <source>Seconds wait before recording</source>
-        <translation>Sekundi čekanja prije snimanja</translation>
+        <translation>Čekanje prije snimanja u sekundama</translation>
     </message>
     <message>
         <source>Automatically</source>
@@ -632,7 +632,7 @@
     </message>
     <message>
         <source>Pause</source>
-        <translation>Pauza</translation>
+        <translation>Pauziraj</translation>
     </message>
     <message>
         <source>Continue</source>
@@ -640,7 +640,7 @@
     </message>
     <message>
         <source>Show in systray</source>
-        <translation>Prikaži u sistemskoj traci</translation>
+        <translation>Prikaži u traci sistema</translation>
     </message>
     <message>
         <source>Reset all settings at the next start</source>
@@ -678,7 +678,7 @@
     </message>
     <message>
         <source>Pause</source>
-        <translation>Pauza</translation>
+        <translation>Pauziraj</translation>
     </message>
     <message>
         <source>Stop</source>
@@ -693,7 +693,7 @@
     </message>
     <message>
         <source>Pause</source>
-        <translation>Pauza</translation>
+        <translation>Pauziraj</translation>
     </message>
     <message>
         <source>Stop</source>

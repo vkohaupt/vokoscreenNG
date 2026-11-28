@@ -24,6 +24,9 @@
 <file>pictures/cornerWidget/wayland-flatpak.png</file>
 <file>pictures/cornerWidget/wayland.png</file>
 <file>pictures/cornerWidget/windows.png</file>
+<file>pictures/cornerWidget/App-image-logo.png</file>
+<file>pictures/cornerWidget/linux-appimage.png</file>
+<file>pictures/cornerWidget/wayland-appimage.png</file>
 <file>pictures/css/checkBox/checkBox-checked-disabled.png</file>
 <file>pictures/css/checkBox/checkBox-checked-hover-pressed.png</file>
 <file>pictures/css/checkBox/checkBox-checked-hover.png</file>

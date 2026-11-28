@@ -39,7 +39,7 @@
     </message>
     <message>
         <source>Have fun with vokoscreenNG</source>
-        <translation>vokoscreenNG ile iyi eğlenceler</translation>
+        <translation>VokoscreenNG ile iyi eğlenceler</translation>
     </message>
 </context>
 <context>
@@ -67,7 +67,7 @@
     <name>QvkImageFromTabs</name>
     <message>
         <source>No filemanager found.</source>
-        <translation>Dosya yöneticisi bulunamadı</translation>
+        <translation>Dosya yöneticisi bulunamadı.</translation>
     </message>
     <message>
         <source>Please install a filemanager.</source>
@@ -78,7 +78,7 @@
     <name>QvkImageFromTabs_wl</name>
     <message>
         <source>No filemanager found.</source>
-        <translation>Dosya yöneticisi bulunamadı</translation>
+        <translation>Dosya yöneticisi bulunamadı.</translation>
     </message>
     <message>
         <source>Please install a filemanager.</source>
@@ -117,7 +117,7 @@
     <message>
         <source>No filemanager found.</source>
         <extracomment>Display a MessageBox, if not found a filemanager.</extracomment>
-        <translation>Dosya yöneticisi bulunamadı</translation>
+        <translation>Dosya yöneticisi bulunamadı.</translation>
     </message>
     <message>
         <source>Please install a filemanager.</source>
@@ -160,7 +160,7 @@
     </message>
     <message>
         <source>No filemanager found.</source>
-        <translation>Dosya yöneticisi bulunamadı</translation>
+        <translation>Dosya yöneticisi bulunamadı.</translation>
     </message>
     <message>
         <source>Please install a filemanager.</source>
@@ -192,7 +192,7 @@
     <name>QvkSnapshot</name>
     <message>
         <source>No filemanager found.</source>
-        <translation>Dosya yöneticisi bulunamadı</translation>
+        <translation>Dosya yöneticisi bulunamadı.</translation>
     </message>
     <message>
         <source>Please install a filemanager.</source>
@@ -445,7 +445,7 @@
     </message>
     <message>
         <source>Create images of tabs </source>
-        <translation>Sekmelerin ekran görüntülerini kaydet</translation>
+        <translation>Sekmelerin ekran görüntülerini kaydet </translation>
     </message>
     <message>
         <source>License information</source>
@@ -512,7 +512,7 @@
     </message>
     <message>
         <source>Create images of tabs </source>
-        <translation>Sekmelerin ekran görüntülerini kaydet</translation>
+        <translation>Sekmelerin ekran görüntülerini kaydet </translation>
     </message>
     <message>
         <source>License information</source>

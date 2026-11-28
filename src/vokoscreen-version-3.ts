@@ -569,6 +569,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Magnifier</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Available</source>
         <translation type="unfinished"></translation>
     </message>
