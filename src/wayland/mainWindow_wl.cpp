@@ -574,7 +574,7 @@ void QvkMainWindow_wl::slot_log_refresh()
 
 QString QvkMainWindow_wl::get_pipewire_version()
 {
-    if(get_enum_package_format() == PackageFormat::Flatpak){
+    if(get_current_package_format() == PackageFormat::Flatpak){
         QString app = "flatpak-spawn";
         QString version = "";
         QProcess process;
@@ -641,17 +641,17 @@ QString QvkMainWindow_wl::get_KDE_Version()
 
 QString QvkMainWindow_wl::get_string_package_format()
 {
-    if (get_enum_package_format() == PackageFormat::AppImage){
+    if (get_current_package_format() == PackageFormat::AppImage){
         return "AppImage";
     }
-    if (get_enum_package_format() == PackageFormat::Flatpak){
+    if (get_current_package_format() == PackageFormat::Flatpak){
         return "Flatpak";
     }
     return "Nativ";
 }
 
 
-QvkMainWindow_wl::PackageFormat QvkMainWindow_wl::get_enum_package_format()
+QvkMainWindow_wl::PackageFormat QvkMainWindow_wl::get_current_package_format()
 {
         // 1. Prüfung auf AppImage
         // AppImage setzt immer die Umgebungsvariable APPIMAGE (Pfad zur .AppImage-Datei)
@@ -760,16 +760,9 @@ void QvkMainWindow_wl::set_CornerWidget()
     list << ui->tabWidgetCamera;
     list << ui->tabWidgetSnapshot;
     list << ui->tabWidgetLog;
-/*
+
     QString cornerPicture;
-    if(get_enum_package_format() == PackageFormat::Flatpak){
-        cornerPicture = ":/pictures/cornerWidget/wayland-flatpak.png";
-    } else {
-        cornerPicture = ":/pictures/cornerWidget/wayland.png";
-    }
-*/
-    QString cornerPicture;
-    PackageFormat currentFormat = get_enum_package_format();
+    PackageFormat currentFormat = get_current_package_format();
     switch (currentFormat) {
         case PackageFormat::Flatpak:{
                 cornerPicture = ":/pictures/cornerWidget/wayland-flatpak.png";

@@ -91,7 +91,7 @@ private:
     QString get_pipewire_version();
 
     enum class PackageFormat {Flatpak, AppImage, Native};
-    PackageFormat get_enum_package_format();
+    PackageFormat get_current_package_format();
     QString get_string_package_format();
 
     QString path_to_snapshot_folder;
