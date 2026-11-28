@@ -760,12 +760,31 @@ void QvkMainWindow_wl::set_CornerWidget()
     list << ui->tabWidgetCamera;
     list << ui->tabWidgetSnapshot;
     list << ui->tabWidgetLog;
-
+/*
     QString cornerPicture;
     if(get_enum_package_format() == PackageFormat::Flatpak){
         cornerPicture = ":/pictures/cornerWidget/wayland-flatpak.png";
     } else {
         cornerPicture = ":/pictures/cornerWidget/wayland.png";
+    }
+*/
+    QString cornerPicture;
+    PackageFormat currentFormat = get_enum_package_format();
+    switch (currentFormat) {
+        case PackageFormat::Flatpak:{
+                cornerPicture = ":/pictures/cornerWidget/wayland-flatpak.png";
+                break;
+            }
+        case PackageFormat::AppImage:{
+                cornerPicture = ":/pictures/cornerWidget/wayland-appimage.png";
+                break;
+            }
+        case PackageFormat::Native: {
+                cornerPicture = ":/pictures/cornerWidget/wayland.png";
+                break;
+            }
+        default:
+            break;
     }
 
     QPixmap pixmap( cornerPicture );
