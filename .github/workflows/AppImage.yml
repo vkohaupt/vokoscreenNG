@@ -164,7 +164,6 @@ jobs:
           echo "=== Starte appimagetool (ohne AppStream-Check & mit lokaler Runtime) ==="
           stdbuf -oL -eL /tmp/squashfs-root/plugins/linuxdeploy-plugin-appimage/appimagetool-prefix/usr/bin/appimagetool \
             --no-appstream \
-            --runtime-file /tmp/runtime-x86_64 \
             --comp gzip \
             --verbose \
             src/AppDir 2>&1 | stdbuf -oL tr '\r' '\n'
