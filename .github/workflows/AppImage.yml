@@ -80,7 +80,7 @@ jobs:
           wget -q https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage -O /usr/local/bin/linuxdeploy
           chmod +x /usr/local/bin/linuxdeploy
 
-          wget -q https://github.com -O /usr/local/bin/linuxdeploy-plugin-qt
+          wget -q https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage -O /usr/local/bin/linuxdeploy-plugin-qt
           chmod +x /usr/local/bin/linuxdeploy-plugin-qt
 
           # Einmalig nach /tmp entpacken, damit der Workspace sauber bleibt
