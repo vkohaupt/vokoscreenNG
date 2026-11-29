@@ -162,6 +162,7 @@ jobs:
           du -sh src/AppDir
 
           echo "=== Starte appimagetool (ohne AppStream-Check & mit lokaler Runtime) ==="
+          ./appimagetool --runtime-file /tmp/runtime-x86_64 --no-appstream src/AppDir vokoscreenNG-x86_64.AppImage 
           stdbuf -oL -eL /tmp/squashfs-root/plugins/linuxdeploy-plugin-appimage/appimagetool-prefix/usr/bin/appimagetool \
             --no-appstream \
             --comp gzip \
