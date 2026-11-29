@@ -157,6 +157,13 @@ jobs:
             --comp gzip \
             --verbose \
             src/AppDir 2>&1 | stdbuf -oL tr '\r' '\n'
+
+      # 4c. Temporäre Build-Tools vor dem Upload entfernen
+      - name: Cleanup Build Tools
+        run: |
+          rm -f linuxdeploy-x86_64.AppImage runtime-x86_64
+          rm -rf squashfs-root
+            
       # 5. Artefakt sichern
       - name: Upload Artifact
         uses: actions/upload-artifact@v7
