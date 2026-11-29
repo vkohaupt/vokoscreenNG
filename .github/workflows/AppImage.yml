@@ -156,7 +156,7 @@ jobs:
         run: |
           ulimit -n 4096
           echo "=== Lade AppImage Runtime vorab per wget nach /tmp ==="
-          wget -q https://github.com -O /tmp/runtime-x86_64
+          wget -q https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64 -O /tmp/runtime-x86_64
 
           echo "=== Prüfe AppDir Größe ==="
           du -sh src/AppDir
