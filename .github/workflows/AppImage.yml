@@ -37,7 +37,11 @@ jobs:
             qt6-webenginecore-devel \
             qt6-webenginewidgets-devel \
             qt6-tools-linguist \
+            layer-shell-qt6 \
             layer-shell-qt6-devel \
+            libLayerShellQtInterface6 \
+            qt6-wayland \
+            libQt6WaylandClient6 \
             mozilla-nss-devel \
             gstreamer \
             gstreamer-devel \
