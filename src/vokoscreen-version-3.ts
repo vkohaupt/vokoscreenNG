@@ -573,6 +573,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Available</source>
         <translation type="unfinished"></translation>
     </message>
@@ -662,10 +666,6 @@
     </message>
     <message>
         <source>Play</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Donate</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

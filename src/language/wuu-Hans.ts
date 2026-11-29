@@ -531,6 +531,10 @@
         <translation>录制辰光</translation>
     </message>
     <message>
+        <source>Magnification</source>
+        <translation>放大</translation>
+    </message>
+    <message>
         <source>Video size:</source>
         <translation>视频大小</translation>
     </message>
@@ -565,10 +569,6 @@
     <message>
         <source>Format</source>
         <translation>格式</translation>
-    </message>
-    <message>
-        <source>Magnifier</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Available</source>

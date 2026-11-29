@@ -531,6 +531,10 @@
         <translation>Χρόνος Εγγραφής:</translation>
     </message>
     <message>
+        <source>Magnification</source>
+        <translation>Μεγένθυση</translation>
+    </message>
+    <message>
         <source>Video size:</source>
         <translation>Μέγεθος βίντεο:</translation>
     </message>
@@ -565,10 +569,6 @@
     <message>
         <source>Format</source>
         <translation>Τύπος αρχείου</translation>
-    </message>
-    <message>
-        <source>Magnifier</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Available</source>

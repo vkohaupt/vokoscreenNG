@@ -531,6 +531,10 @@
         <translation>Време за запис:</translation>
     </message>
     <message>
+        <source>Magnification</source>
+        <translation>Увеличение</translation>
+    </message>
+    <message>
         <source>Video size:</source>
         <translation>Размер на видеото:</translation>
     </message>
@@ -565,10 +569,6 @@
     <message>
         <source>Format</source>
         <translation>Форматиране</translation>
-    </message>
-    <message>
-        <source>Magnifier</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Available</source>

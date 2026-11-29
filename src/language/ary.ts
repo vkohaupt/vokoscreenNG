@@ -531,6 +531,10 @@
         <translation>وقت ديال التسجيل</translation>
     </message>
     <message>
+        <source>Magnification</source>
+        <translation>تكبير</translation>
+    </message>
+    <message>
         <source>Video size:</source>
         <translation>حجم ديال الفيديو</translation>
     </message>
@@ -565,10 +569,6 @@
     <message>
         <source>Format</source>
         <translation>صيغة</translation>
-    </message>
-    <message>
-        <source>Magnifier</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Available</source>

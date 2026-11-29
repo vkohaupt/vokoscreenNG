@@ -533,6 +533,10 @@ El límite de espacio en disco se ha alcanzado.</translation>
         <translation>Tiempo de grabación</translation>
     </message>
     <message>
+        <source>Magnification</source>
+        <translation>Ampliación</translation>
+    </message>
+    <message>
         <source>Video size:</source>
         <translation>Tamaño del video:</translation>
     </message>
@@ -567,10 +571,6 @@ El límite de espacio en disco se ha alcanzado.</translation>
     <message>
         <source>Format</source>
         <translation>Formato</translation>
-    </message>
-    <message>
-        <source>Magnifier</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Available</source>

@@ -531,6 +531,10 @@
         <translation>ເວລາບັນທຶກ:</translation>
     </message>
     <message>
+        <source>Magnification</source>
+        <translation>ຂະຫຍາຍ</translation>
+    </message>
+    <message>
         <source>Video size:</source>
         <translation>ຂະໜາດວິດີໂອ:</translation>
     </message>
@@ -565,10 +569,6 @@
     <message>
         <source>Format</source>
         <translation>ຮູບແບບ</translation>
-    </message>
-    <message>
-        <source>Magnifier</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Available</source>

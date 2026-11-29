@@ -531,6 +531,10 @@
         <translation>Čas nahrávania:</translation>
     </message>
     <message>
+        <source>Magnification</source>
+        <translation>Zväčšenie</translation>
+    </message>
+    <message>
         <source>Video size:</source>
         <translation>Veľkosť videa:</translation>
     </message>
@@ -565,10 +569,6 @@
     <message>
         <source>Format</source>
         <translation>Formát</translation>
-    </message>
-    <message>
-        <source>Magnifier</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Available</source>

@@ -531,6 +531,10 @@
         <translation>録画時間:</translation>
     </message>
     <message>
+        <source>Magnification</source>
+        <translation>拡大</translation>
+    </message>
+    <message>
         <source>Video size:</source>
         <translation>動画サイズ</translation>
     </message>
@@ -565,10 +569,6 @@
     <message>
         <source>Format</source>
         <translation>形式</translation>
-    </message>
-    <message>
-        <source>Magnifier</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Available</source>

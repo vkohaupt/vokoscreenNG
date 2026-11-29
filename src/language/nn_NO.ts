@@ -531,6 +531,10 @@
         <translation>Opptakstid:</translation>
     </message>
     <message>
+        <source>Magnification</source>
+        <translation>Forstørring</translation>
+    </message>
+    <message>
         <source>Video size:</source>
         <translation>Videostorleik:</translation>
     </message>
@@ -565,10 +569,6 @@
     <message>
         <source>Format</source>
         <translation>Format</translation>
-    </message>
-    <message>
-        <source>Magnifier</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Available</source>

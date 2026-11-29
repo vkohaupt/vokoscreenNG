@@ -531,6 +531,10 @@
         <translation>Жазу уақыты:</translation>
     </message>
     <message>
+        <source>Magnification</source>
+        <translation>Үлкейту</translation>
+    </message>
+    <message>
         <source>Video size:</source>
         <translation>Бейне өлшемі:</translation>
     </message>
@@ -565,10 +569,6 @@
     <message>
         <source>Format</source>
         <translation>Формат</translation>
-    </message>
-    <message>
-        <source>Magnifier</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Available</source>

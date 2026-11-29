@@ -531,6 +531,10 @@
         <translation>Grabazio denbora:</translation>
     </message>
     <message>
+        <source>Magnification</source>
+        <translation>Lupa</translation>
+    </message>
+    <message>
         <source>Video size:</source>
         <translation>Bideoaren tamaina:</translation>
     </message>
@@ -565,10 +569,6 @@
     <message>
         <source>Format</source>
         <translation>Formatua</translation>
-    </message>
-    <message>
-        <source>Magnifier</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Available</source>

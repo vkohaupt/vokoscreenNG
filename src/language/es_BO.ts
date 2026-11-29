@@ -533,6 +533,10 @@
         <translation>Tiempo grabado</translation>
     </message>
     <message>
+        <source>Magnification</source>
+        <translation>Lupa</translation>
+    </message>
+    <message>
         <source>Video size:</source>
         <translation>Tamaño del video</translation>
     </message>
@@ -567,10 +571,6 @@
     <message>
         <source>Format</source>
         <translation>Formato</translation>
-    </message>
-    <message>
-        <source>Magnifier</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Available</source>

@@ -533,6 +533,10 @@
         <translation>زمان ضبط:</translation>
     </message>
     <message>
+        <source>Magnification</source>
+        <translation>بزرگنمایی</translation>
+    </message>
+    <message>
         <source>Video size:</source>
         <translation>اندازه ویدیو:</translation>
     </message>
@@ -567,10 +571,6 @@
     <message>
         <source>Format</source>
         <translation>فرمت</translation>
-    </message>
-    <message>
-        <source>Magnifier</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Available</source>

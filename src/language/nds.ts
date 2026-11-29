@@ -531,6 +531,10 @@
         <translation>Uptekens-Tied:</translation>
     </message>
     <message>
+        <source>Magnification</source>
+        <translation>Vergrotern</translation>
+    </message>
+    <message>
         <source>Video size:</source>
         <translation>Video-Grött:</translation>
     </message>
@@ -565,10 +569,6 @@
     <message>
         <source>Format</source>
         <translation>Formaat</translation>
-    </message>
-    <message>
-        <source>Magnifier</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Available</source>

@@ -531,6 +531,10 @@
         <translation>Duração da gravação:</translation>
     </message>
     <message>
+        <source>Magnification</source>
+        <translation>Ampliação</translation>
+    </message>
+    <message>
         <source>Video size:</source>
         <translation>Tamanho do vídeo:</translation>
     </message>
@@ -565,10 +569,6 @@
     <message>
         <source>Format</source>
         <translation>Formato</translation>
-    </message>
-    <message>
-        <source>Magnifier</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Available</source>

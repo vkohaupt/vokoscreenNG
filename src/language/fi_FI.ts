@@ -531,6 +531,10 @@
         <translation>Tallennusaika:</translation>
     </message>
     <message>
+        <source>Magnification</source>
+        <translation>Suurennus</translation>
+    </message>
+    <message>
         <source>Video size:</source>
         <translation>Videon koko:</translation>
     </message>
@@ -565,10 +569,6 @@
     <message>
         <source>Format</source>
         <translation>Tallennusmuoto</translation>
-    </message>
-    <message>
-        <source>Magnifier</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Available</source>

@@ -531,6 +531,10 @@
         <translation>Час запису:</translation>
     </message>
     <message>
+        <source>Magnification</source>
+        <translation>Збільшення</translation>
+    </message>
+    <message>
         <source>Video size:</source>
         <translation>Розмір відеофайлу: </translation>
     </message>
@@ -565,10 +569,6 @@
     <message>
         <source>Format</source>
         <translation>Формат</translation>
-    </message>
-    <message>
-        <source>Magnifier</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Available</source>

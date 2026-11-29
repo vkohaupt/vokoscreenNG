@@ -531,6 +531,10 @@
         <translation>เวลาอัด</translation>
     </message>
     <message>
+        <source>Magnification</source>
+        <translation>เกาะติด</translation>
+    </message>
+    <message>
         <source>Video size:</source>
         <translation>ขนาดวีดีโอ</translation>
     </message>
@@ -565,10 +569,6 @@
     <message>
         <source>Format</source>
         <translation>รูปแบบ</translation>
-    </message>
-    <message>
-        <source>Magnifier</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Available</source>

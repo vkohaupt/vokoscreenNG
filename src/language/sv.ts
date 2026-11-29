@@ -531,6 +531,10 @@
         <translation>Inspelningstid:</translation>
     </message>
     <message>
+        <source>Magnification</source>
+        <translation>Förstoringsglas</translation>
+    </message>
+    <message>
         <source>Video size:</source>
         <translation>Videostorlek:</translation>
     </message>
@@ -565,10 +569,6 @@
     <message>
         <source>Format</source>
         <translation>Format</translation>
-    </message>
-    <message>
-        <source>Magnifier</source>
-        <translation>Förstorare</translation>
     </message>
     <message>
         <source>Available</source>

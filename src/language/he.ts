@@ -531,6 +531,10 @@
         <translation>זמן הקלטה:</translation>
     </message>
     <message>
+        <source>Magnification</source>
+        <translation>הגדלה</translation>
+    </message>
+    <message>
         <source>Video size:</source>
         <translation>גודל וידאו:</translation>
     </message>
@@ -565,10 +569,6 @@
     <message>
         <source>Format</source>
         <translation>תסדיר</translation>
-    </message>
-    <message>
-        <source>Magnifier</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Available</source>

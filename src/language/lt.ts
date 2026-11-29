@@ -531,6 +531,10 @@
         <translation>Įrašinėjimo laikas:</translation>
     </message>
     <message>
+        <source>Magnification</source>
+        <translation>Didinimas</translation>
+    </message>
+    <message>
         <source>Video size:</source>
         <translation>Vaizdo dydis:</translation>
     </message>
@@ -565,10 +569,6 @@
     <message>
         <source>Format</source>
         <translation>Formatas</translation>
-    </message>
-    <message>
-        <source>Magnifier</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Available</source>

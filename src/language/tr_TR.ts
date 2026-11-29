@@ -531,6 +531,10 @@
         <translation>Kayıt Süresi:</translation>
     </message>
     <message>
+        <source>Magnification</source>
+        <translation>Büyüt</translation>
+    </message>
+    <message>
         <source>Video size:</source>
         <translation>Video boyutu:</translation>
     </message>
@@ -565,10 +569,6 @@
     <message>
         <source>Format</source>
         <translation>Biçim</translation>
-    </message>
-    <message>
-        <source>Magnifier</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Available</source>

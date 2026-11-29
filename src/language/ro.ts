@@ -531,6 +531,10 @@
         <translation>Timp înregistrare:</translation>
     </message>
     <message>
+        <source>Magnification</source>
+        <translation>Mărire</translation>
+    </message>
+    <message>
         <source>Video size:</source>
         <translation>Dimensiune video:</translation>
     </message>
@@ -565,10 +569,6 @@
     <message>
         <source>Format</source>
         <translation>Format</translation>
-    </message>
-    <message>
-        <source>Magnifier</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Available</source>

@@ -531,6 +531,10 @@
         <translation>Oras ng pagtatala:</translation>
     </message>
     <message>
+        <source>Magnification</source>
+        <translation>Pagpapalaki</translation>
+    </message>
+    <message>
         <source>Video size:</source>
         <translation>Laki ng bidyo:</translation>
     </message>
@@ -565,10 +569,6 @@
     <message>
         <source>Format</source>
         <translation>Anyo</translation>
-    </message>
-    <message>
-        <source>Magnifier</source>
-        <translation type="unfinished"/>
     </message>
     <message>
         <source>Available</source>
