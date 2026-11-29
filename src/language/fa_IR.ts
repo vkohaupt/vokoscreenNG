@@ -569,6 +569,10 @@
         <translation>فرمت</translation>
     </message>
     <message>
+        <source>Magnifier</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Available</source>
         <translation>دردسترس است</translation>
     </message>

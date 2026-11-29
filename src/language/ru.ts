@@ -567,6 +567,10 @@
         <translation>Формат</translation>
     </message>
     <message>
+        <source>Magnifier</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Available</source>
         <translation>Доступно</translation>
     </message>

@@ -533,6 +533,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Magnification</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Video size:</source>
         <translation type="unfinished"></translation>
     </message>
@@ -566,10 +570,6 @@
     </message>
     <message>
         <source>Format</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Magnifier</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

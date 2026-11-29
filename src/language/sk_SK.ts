@@ -567,6 +567,10 @@
         <translation>Formát</translation>
     </message>
     <message>
+        <source>Magnifier</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Available</source>
         <translation>Je k dispozícii</translation>
     </message>

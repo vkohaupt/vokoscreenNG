@@ -567,6 +567,10 @@
         <translation>Formaat</translation>
     </message>
     <message>
+        <source>Magnifier</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Available</source>
         <translation>Beschikbaar</translation>
     </message>

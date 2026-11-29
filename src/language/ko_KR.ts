@@ -567,6 +567,10 @@
         <translation>포맷</translation>
     </message>
     <message>
+        <source>Magnifier</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Available</source>
         <translation>사용가능</translation>
     </message>

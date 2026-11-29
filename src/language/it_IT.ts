@@ -567,6 +567,10 @@
         <translation>Formato video</translation>
     </message>
     <message>
+        <source>Magnifier</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Available</source>
         <translation>Disponibile</translation>
     </message>

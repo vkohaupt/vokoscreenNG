@@ -567,6 +567,10 @@
         <translation>Format</translation>
     </message>
     <message>
+        <source>Magnifier</source>
+        <translation>Förstorare</translation>
+    </message>
+    <message>
         <source>Available</source>
         <translation>Tillgänglig</translation>
     </message>
