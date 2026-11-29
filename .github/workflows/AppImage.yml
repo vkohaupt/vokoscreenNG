@@ -15,7 +15,7 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # 1. Erweiterte vokoscreenNG & Qt6 (WebEngine, WebSockets, Multimedia) Abhängigkeiten installieren
       - name: Install Build Dependencies
@@ -50,6 +50,7 @@ jobs:
             gstreamer-plugins-good-gtk \
             gstreamer-plugins-libav \
             gstreamer-plugins-rs \
+            gstreamer-plugin-pipewire \
             gstreamer-transcoder-devel \
             gstreamer-devtools \
             gstreamer-utils \
@@ -65,7 +66,6 @@ jobs:
             pipewire-tools \
             libva2 \
             libva-drm2
-
       # 2. Kompilieren mit qmake6 und Installation ins AppDir
       - name: Build with qmake6
         run: |
@@ -73,19 +73,14 @@ jobs:
           qmake6
           make -j$(nproc)
           make INSTALL_ROOT=$(pwd)/AppDir install
-
-      # 3. linuxdeploy & Plugin sauber nach /usr/local/bin herunterladen & einmalig nach /tmp entpacken
-      - name: Download and Extract linuxdeploy
+      - name: Download and Run linuxdeploy
         run: |
-          wget -q https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage -O /usr/local/bin/linuxdeploy
-          chmod +x /usr/local/bin/linuxdeploy
-
-          wget -q https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage -O /usr/local/bin/linuxdeploy-plugin-qt
-          chmod +x /usr/local/bin/linuxdeploy-plugin-qt
-
-          # Einmalig nach /tmp entpacken, damit der Workspace sauber bleibt
-          cd /tmp && /usr/local/bin/linuxdeploy --appimage-extract > /dev/null
-
+          # 1. Herunterladen der echten Binärdatei über den direkten Release-Link
+          wget https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
+          chmod +x linuxdeploy-x86_64.AppImage
+          wget https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage
+          chmod +x linuxdeploy-plugin-qt-x86_64.AppImage
+          mv linuxdeploy-plugin-qt-x86_64.AppImage /usr/bin/linuxdeploy-plugin-qt
       # 4a. Nur AppDir vorbereiten (ohne zu packen)
       - name: Prepare AppDir
         shell: bash
@@ -95,14 +90,12 @@ jobs:
           QMAKE: /usr/bin/qmake6
           EXTRA_QT_PLUGINS: "webengine;multimedia"
         run: |
-          linuxdeploy --verbosity 0 \
+          ./linuxdeploy-x86_64.AppImage --verbosity 0 \
             --appdir src/AppDir \
             --plugin qt \
             --desktop-file src/applications/vokoscreenNG.desktop \
             --icon-file src/applications/vokoscreenNG.png \
             --executable src/vokoscreenNG
-
-      # 4b. GStreamer Plugins & Custom AppRun einbinden
       - name: Bundle GStreamer Plugins & Custom AppRun
         shell: bash
         env:
@@ -112,24 +105,21 @@ jobs:
           APPDIR="src/AppDir"
           GST_LIB_DIR="/usr/lib64/gstreamer-1.0"
           GST_BIN_DIR="/usr/libexec/gstreamer-1.0"
-
           mkdir -p "$APPDIR/usr/lib/gstreamer-1.0"
           mkdir -p "$APPDIR/usr/libexec/gstreamer-1.0"
-
           cp "$GST_LIB_DIR"/*.so "$APPDIR/usr/lib/gstreamer-1.0/"
           if [ -f "$GST_BIN_DIR/gst-plugin-scanner" ]; then
             cp "$GST_BIN_DIR/gst-plugin-scanner" "$APPDIR/usr/libexec/gstreamer-1.0/"
           fi
-
+          # linuxdeploy EINMALIG entpacken
+          ./linuxdeploy-x86_64.AppImage --appimage-extract > /dev/null
           # Alle --library Argumente in einem Array sammeln
           LIB_ARGS=()
           for plugin in "$APPDIR/usr/lib/gstreamer-1.0"/*.so; do
             LIB_ARGS+=(--library "$plugin")
           done
-
-          # Entpacktes linuxdeploy aus /tmp für alle Plugins zusammen ausführen
-          /tmp/squashfs-root/AppRun --appdir "$APPDIR" "${LIB_ARGS[@]}" --verbosity 0
-
+          # linuxdeploy nur EINMAL für alle Plugins zusammen ausführen
+          ./squashfs-root/AppRun --appdir "$APPDIR" "${LIB_ARGS[@]}" --verbosity 0
           # AppRun Wrapper schreiben
           rm -f "$APPDIR/AppRun"
           cat << 'EOF' > "$APPDIR/AppRun"
@@ -146,8 +136,7 @@ jobs:
           exec "${HERE}/usr/bin/vokoscreenNG" "$@"
           EOF
           chmod +x "$APPDIR/AppRun"
-
-      # 4c. AppImage ohne AppStream-Hänger und ohne Output-Pufferung packen
+      # 4b. AppImage ohne AppStream-Hänger und ohne Output-Pufferung packen
       - name: Pack AppImage (Verbose)
         shell: bash
         env:
@@ -155,23 +144,22 @@ jobs:
           APPIMAGE_EXTRACT_AND_RUN: 1
         run: |
           ulimit -n 4096
-          echo "=== Lade AppImage Runtime vorab per wget nach /tmp ==="
-          wget -q https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64 -O /tmp/runtime-x86_64
-
+          echo "=== Lade AppImage Runtime vorab per wget ==="
+          wget -q https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64
           echo "=== Prüfe AppDir Größe ==="
           du -sh src/AppDir
-
+          echo "=== Entpacke linuxdeploy ==="
+          ./linuxdeploy-x86_64.AppImage --appimage-extract > /dev/null
           echo "=== Starte appimagetool (ohne AppStream-Check & mit lokaler Runtime) ==="
-          ./appimagetool --runtime-file /tmp/runtime-x86_64 --no-appstream src/AppDir vokoscreenNG-x86_64.AppImage 
-          stdbuf -oL -eL /tmp/squashfs-root/plugins/linuxdeploy-plugin-appimage/appimagetool-prefix/usr/bin/appimagetool \
+          stdbuf -oL -eL ./squashfs-root/plugins/linuxdeploy-plugin-appimage/appimagetool-prefix/usr/bin/appimagetool \
             --no-appstream \
+            --runtime-file runtime-x86_64 \
             --comp gzip \
             --verbose \
             src/AppDir 2>&1 | stdbuf -oL tr '\r' '\n'
-
-      # 5. Nur das fertige vokoscreenNG-Artefakt sichern
+      # 5. Artefakt sichern
       - name: Upload Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: vokoscreenNG-openSUSE-Leap16-AppImage
-          path: "vokoscreenNG*.AppImage"
+          path: "*.AppImage"
