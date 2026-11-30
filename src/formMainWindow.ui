@@ -847,6 +847,9 @@
                   </property>
                  </layout>
                 </item>
+                <item row="3" column="6">
+                 <widget class="QWidget" name="widget_2" native="true"/>
+                </item>
                </layout>
               </item>
              </layout>
@@ -876,13 +879,6 @@
                 </property>
                 <property name="openExternalLinks">
                  <bool>true</bool>
-                </property>
-               </widget>
-              </item>
-              <item row="0" column="0" alignment="Qt::AlignmentFlag::AlignHCenter">
-               <widget class="QLabel" name="label_17">
-                <property name="text">
-                 <string>Information</string>
                 </property>
                </widget>
               </item>
@@ -1046,13 +1042,40 @@
                 </item>
                </layout>
               </item>
-              <item row="5" column="0">
+              <item row="0" column="0" alignment="Qt::AlignmentFlag::AlignHCenter">
+               <widget class="QLabel" name="label_17">
+                <property name="text">
+                 <string>Information</string>
+                </property>
+               </widget>
+              </item>
+              <item row="4" column="0">
                <widget class="QPushButton" name="pushButtonDonate">
+                <property name="minimumSize">
+                 <size>
+                  <width>0</width>
+                  <height>36</height>
+                 </size>
+                </property>
                 <property name="styleSheet">
-                 <string notr="true">background-color: #eef6fa; color: black;</string>
+                 <string notr="true">QPushButton {
+background-color: #E3F2FD;
+color: #0D47A1;
+border-radius: 7px;
+border: 1px solid #2196F3;
+}
+QPushButton:hover {
+   border: 2px solid #0078d7; /* Hebt den Rahmen farblich hervor */
+   background-color: #e5f1fb;
+}
+</string>
                 </property>
                 <property name="text">
-                 <string>Donate</string>
+                 <string>Support the project</string>
+                </property>
+                <property name="icon">
+                 <iconset resource="screencast.qrc">
+                  <normaloff>:/pictures/screencast/heart.png</normaloff>:/pictures/screencast/heart.png</iconset>
                 </property>
                </widget>
               </item>
@@ -1068,19 +1091,6 @@
                  </size>
                 </property>
                </spacer>
-              </item>
-              <item row="4" column="0">
-               <widget class="QLabel" name="label_62">
-                <property name="styleSheet">
-                 <string notr="true">background-color: #eef6fa; color: black;</string>
-                </property>
-                <property name="text">
-                 <string notr="true">Support the project</string>
-                </property>
-                <property name="alignment">
-                 <set>Qt::AlignmentFlag::AlignCenter</set>
-                </property>
-               </widget>
               </item>
              </layout>
             </item>
