@@ -177,8 +177,8 @@ private:
     void get_distributions_info();
 
     enum class PackageFormat {Flatpak, AppImage, Native};
-    PackageFormat get_current_package_format();
-    QString get_string_package_format();
+    PackageFormat get_currentPackageFormat();
+    QString get_stringPackageFormat();
 
 
 private slots:

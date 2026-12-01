@@ -259,6 +259,7 @@ QvkMainWindow::QvkMainWindow(QWidget *parent) : QMainWindow(parent),
     vkLimitDiskFreeSpace = new QvkLimitDiskFreeSpace( ui, sliderLimitOfFreeDiskSpace );
 
     qDebug().noquote() << global::nameOutput << "Version:" << global::version;
+    qDebug().noquote() << global::nameOutput << "Packageformat:" << get_stringPackageFormat();
     qDebug().noquote() << global::nameOutput << "Locale:" << QLocale::system().name();
     QDateTime dateTime = QDateTime::currentDateTime();
     qDebug().noquote() << global::nameOutput << "Log from:" << dateTime.toString( "yyyy-MM-dd hh:mm:ss" );
@@ -1558,19 +1559,19 @@ void QvkMainWindow::resizeEvent( QResizeEvent *event )
 }
 
 
-QString QvkMainWindow::get_string_package_format()
+QString QvkMainWindow::get_stringPackageFormat()
 {
-    if (get_current_package_format() == PackageFormat::AppImage){
+    if (get_currentPackageFormat() == PackageFormat::AppImage){
         return "AppImage";
     }
-    if (get_current_package_format() == PackageFormat::Flatpak){
+    if (get_currentPackageFormat() == PackageFormat::Flatpak){
         return "Flatpak";
     }
     return "Nativ";
 }
 
 
-QvkMainWindow::PackageFormat QvkMainWindow::get_current_package_format()
+QvkMainWindow::PackageFormat QvkMainWindow::get_currentPackageFormat()
 {
         // 1. Prüfung auf AppImage
         // AppImage setzt immer die Umgebungsvariable APPIMAGE (Pfad zur .AppImage-Datei)
@@ -1595,7 +1596,7 @@ void QvkMainWindow::set_CornerWidget( QTabWidget *tabWidget )
     QString cornerPicture;
 
 #ifdef Q_OS_UNIX
-    PackageFormat currentFormat = get_current_package_format();
+    PackageFormat currentFormat = get_currentPackageFormat();
     switch (currentFormat) {
         case PackageFormat::Flatpak:{
                 cornerPicture = ":/pictures/cornerWidget/wayland-flatpak.png";
