@@ -232,7 +232,7 @@ QvkMainWindow::QvkMainWindow(QWidget *parent) : QMainWindow(parent),
 
     vkPlayerController = new QvkPlayerController( ui );
     vkPlayerController->init();
-    vk_setCornerWidget( ui->tabWidgetPlayer );
+    set_CornerWidget( ui->tabWidgetPlayer );
 
     vkHelp = new QvkHelp( ui );
 
@@ -326,7 +326,7 @@ QvkMainWindow::QvkMainWindow(QWidget *parent) : QMainWindow(parent),
     qDebug();
 #endif
 
-    vk_setCornerWidget( ui->tabWidgetScreencast );
+    set_CornerWidget( ui->tabWidgetScreencast );
 
     // Sidebar
     connect( ui->toolButtonScreencast, &QToolButton::clicked, this, [=]() { ui->tabWidgetSideBar->setCurrentIndex(0); } );
@@ -526,7 +526,7 @@ QvkMainWindow::QvkMainWindow(QWidget *parent) : QMainWindow(parent),
     // ***************** showClick *****************************
     vkShowClick = new QvkShowClick();
     vkShowClick->init( ui );
-    vk_setCornerWidget( ui->tabWidgetShowClick );
+    set_CornerWidget( ui->tabWidgetShowClick );
 
     // ***************** Halo **********************************
     vkHalo = new QvkHalo();
@@ -535,15 +535,15 @@ QvkMainWindow::QvkMainWindow(QWidget *parent) : QMainWindow(parent),
     // ***************** snapshot ******************************
     QvkSnapshot *vkSnapshot = new QvkSnapshot( this );
     vkSnapshot->init();
-    vk_setCornerWidget( ui->tabWidgetSnapshot );
+    set_CornerWidget( ui->tabWidgetSnapshot );
 
     // ***************** shortcut ******************************
     vkGlobalShortcut = new QvkGlobalShortcut( this, ui );
-    vk_setCornerWidget( ui->tabWidgetShortcut );
+    set_CornerWidget( ui->tabWidgetShortcut );
 
     // *****************Begin Camera *********************************
     QvkCameraOneController *vkCameraOneController = new QvkCameraOneController(this, ui);
-    vk_setCornerWidget(ui->tabWidgetCameraOne);
+    set_CornerWidget(ui->tabWidgetCameraOne);
     // *****************End Camera ***********************************
 
     // *************** Systray **********************
@@ -668,7 +668,7 @@ QvkMainWindow::QvkMainWindow(QWidget *parent) : QMainWindow(parent),
 #endif
 
     // *****************Begin Log *********************************
-    vk_setCornerWidget( ui->tabWidgetLog );
+    set_CornerWidget( ui->tabWidgetLog );
     // *****************End Log ***********************************
 
     QDir dirLanguage( ":/language", "*.qm" );
@@ -1590,17 +1590,11 @@ QvkMainWindow::PackageFormat QvkMainWindow::get_current_package_format()
 }
 
 
-void QvkMainWindow::vk_setCornerWidget( QTabWidget *tabWidget )
+void QvkMainWindow::set_CornerWidget( QTabWidget *tabWidget )
 {
     QString cornerPicture;
 
 #ifdef Q_OS_UNIX
-/*    if (QSysInfo::prettyProductName().contains("Flatpak") == true ) {
-       cornerPicture = ":/pictures/cornerWidget/linux-flatpak.png";
-    } else {
-       cornerPicture = ":/pictures/cornerWidget/linux.png";
-    }
-*/
     PackageFormat currentFormat = get_current_package_format();
     switch (currentFormat) {
         case PackageFormat::Flatpak:{

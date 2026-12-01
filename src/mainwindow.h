@@ -138,7 +138,7 @@ private:
     QTimer *timerStartTimer;
     QTimer *timerStopRecordingAfter = new QTimer( this );
 
-    void vk_setCornerWidget( QTabWidget *tabWidget );
+    void set_CornerWidget( QTabWidget *tabWidget );
 
     QvkPlayerController *vkPlayerController; // This is for the new GStreamer player
 
