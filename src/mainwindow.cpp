@@ -1558,15 +1558,65 @@ void QvkMainWindow::resizeEvent( QResizeEvent *event )
 }
 
 
+QString QvkMainWindow::get_string_package_format()
+{
+    if (get_current_package_format() == PackageFormat::AppImage){
+        return "AppImage";
+    }
+    if (get_current_package_format() == PackageFormat::Flatpak){
+        return "Flatpak";
+    }
+    return "Nativ";
+}
+
+
+QvkMainWindow::PackageFormat QvkMainWindow::get_current_package_format()
+{
+        // 1. Prüfung auf AppImage
+        // AppImage setzt immer die Umgebungsvariable APPIMAGE (Pfad zur .AppImage-Datei)
+        if (qEnvironmentVariableIsSet("APPIMAGE")) {
+            return PackageFormat::AppImage;
+        }
+
+        // 2. Prüfung auf Flatpak
+        // Flatpak erstellt die Datei /.flatpak-info im Root-Verzeichnis der Sandbox
+        // und setzt oft FLATPAK_ID
+        if (QFile::exists("/.flatpak-info") || qEnvironmentVariableIsSet("FLATPAK_ID")) {
+            return PackageFormat::Flatpak;
+        }
+
+        // Standardmäßige / native Installation
+        return PackageFormat::Native;
+}
+
+
 void QvkMainWindow::vk_setCornerWidget( QTabWidget *tabWidget )
 {
     QString cornerPicture;
 
 #ifdef Q_OS_UNIX
-    if (QSysInfo::prettyProductName().contains("Flatpak") == true ) {
+/*    if (QSysInfo::prettyProductName().contains("Flatpak") == true ) {
        cornerPicture = ":/pictures/cornerWidget/linux-flatpak.png";
     } else {
        cornerPicture = ":/pictures/cornerWidget/linux.png";
+    }
+*/
+    PackageFormat currentFormat = get_current_package_format();
+    switch (currentFormat) {
+        case PackageFormat::Flatpak:{
+                cornerPicture = ":/pictures/cornerWidget/wayland-flatpak.png";
+                break;
+            }
+        case PackageFormat::AppImage:{
+                cornerPicture = ":/pictures/cornerWidget/wayland-appimage.png";
+                break;
+            }
+        case PackageFormat::Native: {
+                cornerPicture = ":/pictures/cornerWidget/wayland.png";
+                break;
+            }
+        default:
+            break;
     }
 #endif
 
