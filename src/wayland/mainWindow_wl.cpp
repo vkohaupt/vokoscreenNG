@@ -1342,8 +1342,8 @@ void QvkMainWindow_wl::slot_start_gst( QString vk_fd, QString vk_path )
                   .append(" path=")
                   .append("\"" + vk_path + "\"")
                   .append(" do-timestamp=true")
-                  .append(" resend-last=true");
-//                  .append(" keepalive-time=" + QString::number(1000 / sliderFrames->value()));
+                  .append(" resend-last=true")
+                  .append(" keepalive-time=" + QString::number(1000 / sliderFrames->value()));
     stringList << "videoconvert";
     stringList << "videorate";
     stringList << "queue max-size-buffers=0 max-size-time=2000000000 max-size-bytes=0";
@@ -1826,7 +1826,7 @@ void QvkMainWindow_wl::slot_Pause()
     }
 }
 
-
+/*
 void QvkMainWindow_wl::slot_Continue()
 {
     if ( ( ui->pushButtonStart->isEnabled() == false ) and ( ui->pushButtonContinue->isEnabled() == true ) ) {
@@ -1836,11 +1836,43 @@ void QvkMainWindow_wl::slot_Continue()
         if ( ret == GST_STATE_CHANGE_ASYNC )     { qDebug().noquote() << global::nameOutput << "Continue was clicked" << "GST_STATE_CHANGE_ASYNC" << "Returncode =" << ret;   }   // 2
         if ( ret == GST_STATE_CHANGE_NO_PREROLL ){ qDebug().noquote() << global::nameOutput << "Continue was clicked" << "GST_STATE_CHANGE_NO_PREROLL" << "Returncode =" << ret; }// 3
 
-        /* wait until it's up and running or failed */
+        // wait until it's up and running or failed
         if (gst_element_get_state (pipeline, nullptr, nullptr, -1) == GST_STATE_CHANGE_FAILURE) {
             g_error ("Failed to go into PLAYING state");
         } else {
             qDebug().noquote() << global::nameOutput << "Continue was clicked";
+        }
+    }
+}
+*/
+
+void QvkMainWindow_wl::slot_Continue()
+{
+    if ( ( ui->pushButtonStart->isEnabled() == false ) and ( ui->pushButtonContinue->isEnabled() == true ) ) {
+
+        // 1. ZUERST prüfen, ob der Pointer überhaupt noch gültig ist
+        if ( pipeline == nullptr || !GST_IS_ELEMENT(pipeline) ) {
+            qDebug().noquote() << global::nameOutput << "Continue aborted: pipeline is null or invalid";
+            return;
+        }
+
+        // 2. Prüfen, in welchem Zustand die Pipeline aktuell ist (ohne zu blockieren: Timeout = 0)
+        GstState current_state = GST_STATE_NULL;
+        gst_element_get_state( pipeline, &current_state, nullptr, 0 );
+        if ( current_state < GST_STATE_PAUSED ) {
+            qDebug().noquote() << global::nameOutput << "Continue aborted: pipeline is no longer active (State:" << gst_element_state_get_name(current_state) << ")";
+            return;
+        }
+
+        // 3. Jetzt erst den Zustand auf PLAYING setzen
+        GstStateChangeReturn ret = gst_element_set_state( pipeline, GST_STATE_PLAYING );
+        qDebug().noquote() << global::nameOutput << "Continue was clicked, Returncode =" << ret;
+
+        // 4. Mit Timeout (z. B. 2 Sekunden = 2 * GST_SECOND) statt -1 warten, damit die GUI nicht einfriert
+        if ( gst_element_get_state( pipeline, nullptr, nullptr, 2 * GST_SECOND ) == GST_STATE_CHANGE_FAILURE ) {
+            qWarning().noquote() << global::nameOutput << "Failed to go into PLAYING state";
+        } else {
+            qDebug().noquote() << global::nameOutput << "Continue succeeded";
         }
     }
 }
