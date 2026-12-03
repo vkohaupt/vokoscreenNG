@@ -4,58 +4,234 @@
 #include <QDebug>
 #include <QImage>
 #include <QMutexLocker>
+#include <gst/video/video.h>
 
 PipeWire_wl::PipeWire_wl(QObject *parent) : QObject(parent) {
 }
 
 PipeWire_wl::~PipeWire_wl() {
+    cleanupPipeline();
 }
 
+GstBusSyncReply PipeWire_wl::call_bus_message(GstBus *bus, GstMessage *message, gpointer data)
+{
+    Q_UNUSED(bus);
+    PipeWire_wl *self = static_cast<PipeWire_wl*>(data);
+
+    switch (GST_MESSAGE_TYPE(message)) {
+    case GST_MESSAGE_ERROR: {
+        GError *err = nullptr;
+        gchar *debug = nullptr;
+        gst_message_parse_error(message, &err, &debug);
+        qDebug().noquote() << global::nameOutput << "GST_MESSAGE_ERROR:" << (err ? err->message : "");
+        g_clear_error(&err);
+        g_free(debug);
+
+        QMetaObject::invokeMethod(self, [self]() {
+            self->cleanupPipeline();
+        }, Qt::QueuedConnection);
+        break;
+    }
+    case GST_MESSAGE_EOS: {
+        qDebug().noquote() << global::nameOutput << "GST_MESSAGE_EOS";
+        QMetaObject::invokeMethod(self, [self]() {
+            self->cleanupPipeline();
+            emit self->signal_gst_eos();
+        }, Qt::QueuedConnection);
+        break;
+    }
+    case GST_MESSAGE_STREAM_START: {
+        qDebug().noquote() << global::nameOutput << "GST_MESSAGE_STREAM_START";
+        QMetaObject::invokeMethod(self, [self]() {
+            emit self->signal_gst_start();
+        }, Qt::QueuedConnection);
+        break;
+    }
+    default:
+        break;
+    }
+
+    return GST_BUS_PASS;
+}
 
 bool PipeWire_wl::startStream(QString vk_fd, QString vk_path)
 {
+    cleanupPipeline();
+
+    totalPausedNs = 0;
+    isPaused = false;
+
+    QStringList stringList;
+    stringList << QString("pipewiresrc fd=%1 path=\"%2\" do-timestamp=true resend-last=true keepalive-time=40")
+                  .arg(vk_fd, vk_path);
+    stringList << "videoconvert";
+    stringList << "videorate";
+    stringList << "queue max-size-buffers=0 max-size-time=2000000000 max-size-bytes=0";
+    stringList << "video/x-raw, framerate=25/1";
+
+    QStringList encList;
+    encList << "openh264enc name=enc"
+            << "qp-min=23"
+            << "qp-max=23"
+            << "usage-type=camera"
+            << "complexity=low"
+            << "multi-thread=0"
+            << "slice-mode=auto";
+    // config-interval=-1 sorgt dafür, dass SPS/PPS vor jedem Keyframe gesendet werden!
+    stringList << encList.join(" ") + " ! h264parse name=parser config-interval=-1";
+
+    stringList << "matroskamux name=mux";
+    stringList << "filesink location=/home/vk/Videos/TestVideo.mkv";
+
+    QString VK_Pipeline = stringList.join(" ! ");
+    qDebug().noquote() << global::nameOutput << VK_Pipeline;
+
+    GError *error = nullptr;
+    pipeline = gst_parse_launch(VK_Pipeline.toUtf8().constData(), &error);
+    if (!pipeline || error) {
+        qDebug().noquote() << global::nameOutput << "Pipeline Fehler:" << (error ? error->message : "unbekannt");
+        g_clear_error(&error);
+        cleanupPipeline();
+        return false;
+    }
+
+    // Pad-Probe direkt am src-Pad von h264parse:
+    // Übernimmt sowohl das Pausieren (DROP) als auch die exakte Zeitstempel-Korrektur
+    GstElement *parser = gst_bin_get_by_name(GST_BIN(pipeline), "parser");
+    if (parser) {
+        GstPad *srcPad = gst_element_get_static_pad(parser, "src");
+        if (srcPad) {
+            gst_pad_add_probe(srcPad, GST_PAD_PROBE_TYPE_BUFFER,
+                [](GstPad *pad, GstPadProbeInfo *info, gpointer user_data) -> GstPadProbeReturn {
+                    Q_UNUSED(pad);
+                    PipeWire_wl *self = static_cast<PipeWire_wl*>(user_data);
+                    GstBuffer *buf = GST_PAD_PROBE_INFO_BUFFER(info);
+
+                    if (!buf) return GST_PAD_PROBE_OK;
+
+                    // Solange pausiert: Buffer sauber droppen (Events bleiben unberührt!)
+                    if (self->isPaused) {
+                        return GST_PAD_PROBE_DROP;
+                    }
+
+                    buf = gst_buffer_make_writable(buf);
+                    GST_PAD_PROBE_INFO_DATA(info) = buf;
+
+                    guint64 offset = static_cast<guint64>(self->totalPausedNs);
+
+                    if (GST_BUFFER_PTS_IS_VALID(buf)) {
+                        GST_BUFFER_PTS(buf) = (GST_BUFFER_PTS(buf) > offset)
+                                              ? (GST_BUFFER_PTS(buf) - offset) : 0;
+                    }
+                    if (GST_BUFFER_DTS_IS_VALID(buf)) {
+                        GST_BUFFER_DTS(buf) = (GST_BUFFER_DTS(buf) > offset)
+                                              ? (GST_BUFFER_DTS(buf) - offset) : 0;
+                    }
+                    return GST_PAD_PROBE_OK;
+                }, this, nullptr);
+            gst_object_unref(srcPad);
+        }
+        gst_object_unref(parser);
+    }
+
+    GstBus *bus = gst_pipeline_get_bus(GST_PIPELINE(pipeline));
+    gst_bus_set_sync_handler(bus, (GstBusSyncHandler)call_bus_message, this, nullptr);
+    gst_object_unref(bus);
+
+    GstStateChangeReturn ret = gst_element_set_state(pipeline, GST_STATE_PLAYING);
+    if (ret == GST_STATE_CHANGE_FAILURE) {
+        qDebug().noquote() << global::nameOutput << "Konnte Pipeline nicht starten";
+        cleanupPipeline();
+        return false;
+    }
+
     return true;
 }
 
+void PipeWire_wl::pauseStream()
+{
+    if (!pipeline || isPaused) return;
 
-void PipeWire_wl::stopStream() {
+    pauseTimer.start();
+    isPaused = true;
+    qDebug().noquote() << global::nameOutput << "Pause record";
 }
 
+void PipeWire_wl::continueStream()
+{
+    if (!pipeline || !isPaused) return;
 
-// Dieser Callback wird im GStreamer-Thread ausgeführt
-GstFlowReturn PipeWire_wl::onNewSample(GstAppSink *sink, gpointer userData) {
-    auto *streamer = static_cast<PipeWire_wl*>(userData);
+    totalPausedNs += pauseTimer.nsecsElapsed();
 
-    // Frame aus der Pipeline ziehen
-    GstSample *sample = gst_app_sink_pull_sample(sink);
-    if (!sample) return GST_FLOW_ERROR;
-
-    GstBuffer *buffer = gst_sample_get_buffer(sample);
-    GstCaps *caps = gst_sample_get_caps(sample);
-    GstStructure *structure = gst_caps_get_structure(caps, 0);
-
-    int width = 0, height = 0;
-    gst_structure_get_int(structure, "width", &width);
-    gst_structure_get_int(structure, "height", &height);
-
-    GstMapInfo map;
-    if (gst_buffer_map(buffer, &map, GST_MAP_READ)) {
-        // Daten in ein QImage konvertieren (Deep Copy, da GStreamer-Buffer gleich freigegeben wird)
-        QImage img(map.data, width, height, QImage::Format_RGBA8888);
-        QImage clonedImg = img.copy();
-
-        gst_buffer_unmap(buffer, &map);
-
-        // Frame Thread-sicher in die Variable schreiben
-        {
-            QMutexLocker locker(&streamer->frameMutex);
-            streamer->currentFrame = clonedImg;
+    // Keyframe direkt am Encoder anfordern
+    GstElement *enc = gst_bin_get_by_name(GST_BIN(pipeline), "enc");
+    if (enc) {
+        GstPad *srcPad = gst_element_get_static_pad(enc, "src");
+        if (srcPad) {
+            GstEvent *forceKeyUnit = gst_video_event_new_upstream_force_key_unit(
+                GST_CLOCK_TIME_NONE, TRUE, 0);
+            gst_pad_send_event(srcPad, forceKeyUnit);
+            gst_object_unref(srcPad);
         }
-
-        // Signal an den Qt-Main-Thread senden
-        emit streamer->signal_frameReceived(clonedImg);
+        gst_object_unref(enc);
     }
 
-    gst_sample_unref(sample);
-    return GST_FLOW_OK;
+    isPaused = false;
+    qDebug().noquote() << global::nameOutput << "Continue record";
+}
+
+void PipeWire_wl::stopStream()
+{
+    if (!pipeline) return;
+
+    qDebug().noquote() << global::nameOutput << "Sende EOS zum Beenden...";
+
+    if (isPaused) {
+        totalPausedNs += pauseTimer.nsecsElapsed();
+        isPaused = false;
+    }
+
+    // EOS direkt in das sink-Pad von matroskamux senden, damit die MKV sofort abgeschlossen wird
+    GstElement *mux = gst_bin_get_by_name(GST_BIN(pipeline), "mux");
+    if (mux) {
+        GstPad *sinkPad = gst_element_get_static_pad(mux, "video_0");
+        if (!sinkPad) {
+            // Fallback: erstes verfügbare Sink-Pad von matroskamux holen
+            GstIterator *it = gst_element_iterate_sink_pads(mux);
+            GValue item = G_VALUE_INIT;
+            if (gst_iterator_next(it, &item) == GST_ITERATOR_OK) {
+                sinkPad = GST_PAD(g_value_dup_object(&item));
+                g_value_unset(&item);
+            }
+            gst_iterator_free(it);
+        }
+
+        if (sinkPad) {
+            gst_pad_send_event(sinkPad, gst_event_new_eos());
+            gst_object_unref(sinkPad);
+        } else {
+            gst_element_send_event(pipeline, gst_event_new_eos());
+        }
+        gst_object_unref(mux);
+    } else {
+        gst_element_send_event(pipeline, gst_event_new_eos());
+    }
+}
+
+void PipeWire_wl::cleanupPipeline()
+{
+    if (!pipeline) return;
+
+    GstBus *bus = gst_pipeline_get_bus(GST_PIPELINE(pipeline));
+    if (bus) {
+        gst_bus_set_sync_handler(bus, nullptr, nullptr, nullptr);
+        gst_object_unref(bus);
+    }
+
+    gst_element_set_state(pipeline, GST_STATE_NULL);
+    gst_object_unref(pipeline);
+    pipeline = nullptr;
+    isPaused = false;
+
+    qDebug().noquote() << global::nameOutput << "Pipeline sauber beendet und freigegeben";
 }

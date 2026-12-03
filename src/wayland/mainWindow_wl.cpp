@@ -1,4 +1,5 @@
 #include "mainWindow_wl.h"
+#include "pipeWire_wl.h"
 #include "QvkShowMessage_wl.h"
 #include "QvkConvert_mkv_gif_wl.h"
 #include "QvkAudioPipewireController_wl.h"
@@ -110,6 +111,76 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
     connect(ui->toolButtonSeparatedAudioTracksReset, &QToolButton::clicked, this, [=](){
         ui->checkBoxSeparatedAudioTracks->setCheckState( Qt::Unchecked);
     });
+
+
+
+
+    ui->pushButtonContinue_wl->setHidden(true);
+    // ---------------------- Beginn GStreamer --------------------------
+      PipeWire_wl *pipeWire_wl = new PipeWire_wl(this);
+      connect(ui->pushButtonStart_wl,
+              &QPushButton::clicked,
+              portal_wl,
+              [this](){
+          portal_wl->slot_startScreenCast(1, 2);
+      });
+
+      connect(portal_wl,
+              &Portal_wl::signal_portal_fd_path,
+              pipeWire_wl, [=](QString vk_fd, QString vk_path){
+          pipeWire_wl->startStream(vk_fd, vk_path);
+      });
+
+      connect(ui->pushButtonStop_wl,
+              &QPushButton::clicked,
+              this, [pipeWire_wl](){
+          pipeWire_wl->stopStream();
+      });
+
+      connect(pipeWire_wl,
+              &PipeWire_wl::signal_gst_start,
+              this,
+              [this](){
+          ui->pushButtonStart_wl->setEnabled(false);
+          ui->pushButtonStop_wl->setEnabled(true);
+          ui->pushButtonPause_wl->setEnabled(true);
+      });
+
+      connect(pipeWire_wl,
+              &PipeWire_wl::signal_gst_eos,
+              this,
+              [this](){
+          ui->pushButtonStart_wl->setEnabled(true);
+          ui->pushButtonStop_wl->setEnabled(false);
+          ui->pushButtonPause_wl->setEnabled(false);
+
+          ui->pushButtonPause_wl->setVisible(true);
+          ui->pushButtonContinue_wl->setHidden(true);
+      });
+
+      connect(ui->pushButtonPause_wl,
+              &QPushButton::clicked,
+              pipeWire_wl,
+              [=](){
+          pipeWire_wl->pauseStream();
+          ui->pushButtonStop_wl->setEnabled(true);
+
+          ui->pushButtonPause_wl->setHidden(true);
+          ui->pushButtonContinue_wl->setVisible(true);
+      });
+
+      connect(ui->pushButtonContinue_wl,
+              &QPushButton::clicked,
+              pipeWire_wl,
+              [=](){
+          pipeWire_wl->continueStream();
+          ui->pushButtonStop_wl->setEnabled(true);
+
+          ui->pushButtonPause_wl->setVisible(true);
+          ui->pushButtonContinue_wl->setHidden(true);
+      });
+    // ---------------------- Ende GStreamer --------------------------
+
 
     vkLicenses = new QvkLicenses( ui->pushButtonLicense );
     vkImageFromTabs_wl = new QvkImageFromTabs_wl(ui);
@@ -848,8 +919,8 @@ void QvkMainWindow_wl::set_Connects()
     connect(ui->radioButtonScreencastWindow,     &QRadioButton::clicked, this, [=](){ui->toolButtonScreencastAreaReset->setDisabled(true);});
     connect(ui->radioButtonScreencastArea,       &QRadioButton::clicked, this, [=](){ui->toolButtonScreencastAreaReset->setEnabled(true);});
 
-    connect(portal_wl, &Portal_wl::signal_portal_fd_path, this, [=](QString vk_fd, QString vk_path){slot_pre_start(vk_fd,vk_path);});
-    connect(portal_wl, &Portal_wl::signal_portal_aborted, this, [=](){slot_portal_dialog_aborted();});
+//    connect(portal_wl, &Portal_wl::signal_portal_fd_path, this, [=](QString vk_fd, QString vk_path){slot_pre_start(vk_fd,vk_path);});
+//    connect(portal_wl, &Portal_wl::signal_portal_aborted, this, [=](){slot_portal_dialog_aborted();});
 
     connect(ui->toolButtonScreencastAreaReset, &QToolButton::clicked, this, [=](){vkRegionChoise_wl->slot_areaReset();});
     connect(ui->toolButtonFramesReset,         &QToolButton::clicked, this, [=](){sliderFrames->setValue(25);});

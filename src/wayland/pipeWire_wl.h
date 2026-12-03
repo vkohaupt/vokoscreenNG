@@ -2,9 +2,11 @@
 #define PIPEWIRE_WL_H
 
 // include checked
+#include <QElapsedTimer>
 #include <QObject>
 #include <QImage>
 #include <QMutex>
+
 
 #include <gst/app/gstappsink.h>
 
@@ -17,12 +19,21 @@ public:
 
     bool startStream(QString vk_fd, QString vk_path);
     void stopStream();
+    void pauseStream();
+    void continueStream();
 
 signals:
     // Signal wird gefeuert, sobald ein neuer Frame bereitsteht
-    void signal_frameReceived(const QImage &frame);
+    void signal_gst_frame_received(const QImage &frame);
+    void signal_gst_eos();
+    void signal_gst_start();
 
 private:
+    QElapsedTimer pauseTimer;
+    qint64 totalPausedNs = 0; // Gesamte pausierte Zeit in Nanosekunden
+    bool isPaused = false;
+    void cleanupPipeline();
+
     GstElement *pipeline = nullptr;
     GstElement *appsink = nullptr;
     
@@ -31,5 +42,7 @@ private:
 
     // GStreamer Callback
     static GstFlowReturn onNewSample(GstAppSink *sink, gpointer userData);
+    static GstBusSyncReply call_bus_message( GstBus *bus, GstMessage *message, gpointer user_data );
+
 };
 #endif
