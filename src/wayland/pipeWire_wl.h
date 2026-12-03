@@ -7,7 +7,6 @@
 #include <QImage>
 #include <QMutex>
 
-
 #include <gst/app/gstappsink.h>
 
 class PipeWire_wl : public QObject {
@@ -17,7 +16,7 @@ public:
     explicit PipeWire_wl(QObject *parent = nullptr);
     ~PipeWire_wl();
 
-    bool startStream(QString vk_fd, QString vk_path);
+    bool startStream(QString vk_fd, QString vk_path, QString framerate, QString keepaliveTtime);
     void stopStream();
     void pauseStream();
     void continueStream();

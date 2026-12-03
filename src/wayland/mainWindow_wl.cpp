@@ -127,8 +127,10 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
 
       connect(portal_wl,
               &Portal_wl::signal_portal_fd_path,
-              pipeWire_wl, [=](QString vk_fd, QString vk_path){
-          pipeWire_wl->startStream(vk_fd, vk_path);
+              pipeWire_wl, [this, pipeWire_wl](QString vk_fd, QString vk_path){
+          QString framerate = QString::number(this->sliderFrames->value());
+          QString keepaliveTtime = QString::number(1000/this->sliderFrames->value());
+          pipeWire_wl->startStream(vk_fd, vk_path, framerate, keepaliveTtime);
       });
 
       connect(ui->pushButtonStop_wl,

@@ -54,7 +54,7 @@ GstBusSyncReply PipeWire_wl::call_bus_message(GstBus *bus, GstMessage *message, 
     return GST_BUS_PASS;
 }
 
-bool PipeWire_wl::startStream(QString vk_fd, QString vk_path)
+bool PipeWire_wl::startStream(QString vk_fd, QString vk_path, QString framerate, QString keepaliveTtime)
 {
     cleanupPipeline();
 
@@ -62,12 +62,12 @@ bool PipeWire_wl::startStream(QString vk_fd, QString vk_path)
     isPaused = false;
 
     QStringList stringList;
-    stringList << QString("pipewiresrc fd=%1 path=\"%2\" do-timestamp=true resend-last=true keepalive-time=40")
-                  .arg(vk_fd, vk_path);
+    stringList << QString("pipewiresrc fd=%1 path=\"%2\" do-timestamp=true resend-last=true keepalive-time=%3")
+                  .arg(vk_fd, vk_path, keepaliveTtime);
     stringList << "videoconvert";
     stringList << "videorate";
     stringList << "queue max-size-buffers=0 max-size-time=2000000000 max-size-bytes=0";
-    stringList << "video/x-raw, framerate=25/1";
+    stringList << QString("video/x-raw, framerate=%1/1").arg(framerate);
 
     QStringList encList;
     encList << "openh264enc name=enc"
