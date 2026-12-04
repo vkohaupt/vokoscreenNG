@@ -57,7 +57,7 @@ GstBusSyncReply PipeWire_wl::call_bus_message(GstBus *bus, GstMessage *message, 
 bool PipeWire_wl::startStream(QString vk_fd,
                               QString vk_path,
                               QString framerate,
-                              QString keepaliveTtime,
+                              QString keepaliveTime,
                               QString filename)
 {
     cleanupPipeline();
@@ -67,7 +67,7 @@ bool PipeWire_wl::startStream(QString vk_fd,
 
     QStringList stringList;
     stringList << QString("pipewiresrc fd=%1 path=\"%2\" do-timestamp=true resend-last=true keepalive-time=%3")
-                  .arg(vk_fd, vk_path, keepaliveTtime);
+                  .arg(vk_fd, vk_path, keepaliveTime);
     stringList << "videoconvert";
     stringList << "videorate";
     stringList << "queue max-size-buffers=0 max-size-time=2000000000 max-size-bytes=0";

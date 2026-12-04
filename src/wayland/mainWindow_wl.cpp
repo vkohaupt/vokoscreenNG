@@ -129,7 +129,7 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
               &Portal_wl::signal_portal_fd_path,
               pipeWire_wl, [this, pipeWire_wl](QString vk_fd, QString vk_path){
           QString framerate = QString::number(this->sliderFrames->value());
-          QString keepaliveTtime = QString::number(1000/this->sliderFrames->value());
+          QString keepaliveTime = QString::number(1000/this->sliderFrames->value());
           QString filename;
           if ((ui->comboBoxFormat->currentText() == "mkv") or (ui->comboBoxFormat->currentText() == "mp4")){
               filename = global::name +
@@ -149,7 +149,7 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
               filename = "\"" + ui->lineEditVideoPath->text() + "/" + filename + "\"";
           }
 
-          pipeWire_wl->startStream(vk_fd, vk_path, framerate, keepaliveTtime, filename);
+          pipeWire_wl->startStream(vk_fd, vk_path, framerate, keepaliveTime, filename);
       });
 
       connect(ui->pushButtonStop_wl,
