@@ -4,6 +4,8 @@
 #include <QDebug>
 #include <QImage>
 #include <QMutexLocker>
+#include <QThread>
+
 #include <gst/video/video.h>
 
 PipeWire_wl::PipeWire_wl(QObject *parent) : QObject(parent) {
@@ -69,14 +71,30 @@ bool PipeWire_wl::startStream(const Data &m_data)
     stringList << "queue max-size-buffers=0 max-size-time=2000000000 max-size-bytes=0";
     stringList << QString("video/x-raw, framerate=%1/1").arg(m_data.framerate);
 
-    QStringList encList;
+    // Hinweis zum Überprüfen ob mehere Kerne herangezogen werden
+    // Konsole --> htop --> Shift H zeigt alle Kerne
+/*    QStringList encList;
     encList << "openh264enc name=enc"
             << QString("qp-min=%1").arg(m_data.qpMinMax)
             << QString("qp-max=%1").arg(m_data.qpMinMax)
             << "usage-type=camera"
             << "complexity=low"
-            << "multi-thread=0"
-            << "slice-mode=auto";
+            << QString("multi-thread=2").arg(QThread::idealThreadCount())
+            << "slice-mode=n-slices"
+            << QString("num-slices=2").arg(QThread::idealThreadCount());
+*/
+    QStringList encList;
+    encList << "openh264enc name=enc"
+            << "rate-control=off" // Wichtig: Deaktiviert das Bitraten-Limit, damit qp-min/qp-max greifen
+            << QString("qp-min=%1").arg(m_data.qpMinMax)
+            << QString("qp-max=%1").arg(m_data.qpMinMax)
+            << "usage-type=camera"
+            << "complexity=high"    // Maximale Qualität bei der Bewegungsschätzung (vorher: low)
+            << "multi-thread=1"     // Kein Qualitätsverlust durch Thread-Grenzen (vorher: 2)
+            << "slice-mode=n-slices"
+            << "num-slices=1"       // Ganzes Bild am Stück komprimieren (vorher: 2)
+            << "gop-size=60";
+
     // config-interval=-1 sorgt dafür, dass SPS/PPS vor jedem Keyframe gesendet werden!
     stringList << encList.join(" ") + " ! h264parse name=parser config-interval=-1";
 
