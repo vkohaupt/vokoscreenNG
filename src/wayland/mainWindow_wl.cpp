@@ -130,7 +130,26 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
               pipeWire_wl, [this, pipeWire_wl](QString vk_fd, QString vk_path){
           QString framerate = QString::number(this->sliderFrames->value());
           QString keepaliveTtime = QString::number(1000/this->sliderFrames->value());
-          pipeWire_wl->startStream(vk_fd, vk_path, framerate, keepaliveTtime);
+          QString filename;
+          if ((ui->comboBoxFormat->currentText() == "mkv") or (ui->comboBoxFormat->currentText() == "mp4")){
+              filename = global::name +
+                      "-" +
+                      QDateTime::currentDateTime().toString( "yyyy-MM-dd_hh-mm-ss" ) +
+                      "." +
+                      ui->comboBoxFormat->currentText();
+              filename = "\"" + ui->lineEditVideoPath->text() + "/" + filename + "\"";
+          }
+
+          // Gif wird im Format mkv aufgenommen und später in gif gewandelt
+          if (ui->comboBoxFormat->currentText() == "gif"){
+              filename = global::name +
+                      "-" +
+                      QDateTime::currentDateTime().toString( "yyyy-MM-dd_hh-mm-ss" ) +
+                      ".mkv";
+              filename = "\"" + ui->lineEditVideoPath->text() + "/" + filename + "\"";
+          }
+
+          pipeWire_wl->startStream(vk_fd, vk_path, framerate, keepaliveTtime, filename);
       });
 
       connect(ui->pushButtonStop_wl,

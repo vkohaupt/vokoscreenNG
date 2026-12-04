@@ -54,7 +54,11 @@ GstBusSyncReply PipeWire_wl::call_bus_message(GstBus *bus, GstMessage *message, 
     return GST_BUS_PASS;
 }
 
-bool PipeWire_wl::startStream(QString vk_fd, QString vk_path, QString framerate, QString keepaliveTtime)
+bool PipeWire_wl::startStream(QString vk_fd,
+                              QString vk_path,
+                              QString framerate,
+                              QString keepaliveTtime,
+                              QString filename)
 {
     cleanupPipeline();
 
@@ -81,7 +85,7 @@ bool PipeWire_wl::startStream(QString vk_fd, QString vk_path, QString framerate,
     stringList << encList.join(" ") + " ! h264parse name=parser config-interval=-1";
 
     stringList << "matroskamux name=mux";
-    stringList << "filesink location=/home/vk/Videos/TestVideo.mkv";
+    stringList << QString("filesink location=%1").arg(filename);
 
     QString VK_Pipeline = stringList.join(" ! ");
     qDebug().noquote() << global::nameOutput << VK_Pipeline;
