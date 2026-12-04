@@ -49,7 +49,7 @@ Portal_wl::~Portal_wl()
     }
 }
 
-void Portal_wl::slot_startScreenCast(uint m_sourceType, uint m_cursorModes )
+void Portal_wl::slot_startScreenCast(uint m_sourceType, uint m_cursorModes)
 {
     mCursorModes = m_cursorModes;
     mSourcType = m_sourceType;

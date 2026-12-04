@@ -58,7 +58,8 @@ bool PipeWire_wl::startStream(QString vk_fd,
                               QString vk_path,
                               QString framerate,
                               QString keepaliveTime,
-                              QString filename)
+                              QString filename,
+                              QString qpMinMax)
 {
     cleanupPipeline();
 
@@ -75,8 +76,8 @@ bool PipeWire_wl::startStream(QString vk_fd,
 
     QStringList encList;
     encList << "openh264enc name=enc"
-            << "qp-min=23"
-            << "qp-max=23"
+            << QString("qp-min=%1").arg(qpMinMax)
+            << QString("qp-max=%1").arg(qpMinMax)
             << "usage-type=camera"
             << "complexity=low"
             << "multi-thread=0"

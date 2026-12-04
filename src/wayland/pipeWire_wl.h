@@ -16,7 +16,7 @@ public:
     explicit PipeWire_wl(QObject *parent = nullptr);
     ~PipeWire_wl();
 
-    bool startStream(QString vk_fd, QString vk_path, QString framerate, QString keepaliveTtime, QString filename);
+    bool startStream(QString vk_fd, QString vk_path, QString framerate, QString keepaliveTtime, QString filename, QString qpMinMax);
     void stopStream();
     void pauseStream();
     void continueStream();

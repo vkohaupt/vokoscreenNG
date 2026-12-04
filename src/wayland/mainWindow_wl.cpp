@@ -122,13 +122,37 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
               &QPushButton::clicked,
               portal_wl,
               [this](){
-          portal_wl->slot_startScreenCast(1, 2);
+
+          // Value 1 = MONITOR
+          // Value 2 = WINDOW
+          uint sourceType = 1;
+          if (ui->radioButtonScreencastFullscreen->isChecked()){
+              qDebug();
+              qDebug().noquote() << global::nameOutput << "Start portal fullscreen";
+              sourceType = 1;
+          }
+
+          if (ui->radioButtonScreencastWindow->isChecked()){
+              qDebug();
+              qDebug().noquote() << global::nameOutput << "Start portal window";
+              sourceType = 2;
+          }
+
+          // Value 1 = HIDDEN;
+          // Value 2 = EMBEDDED;
+          uint mousecursorONOff = 2;
+          if ( ui->checkBoxMouseCursorOnOff->isChecked() == true ) {
+              qDebug().noquote() << global::nameOutput << "Mouse cursor is not recording";
+              mousecursorONOff = 1;
+          }
+          portal_wl->slot_startScreenCast(sourceType, mousecursorONOff);
       });
 
       connect(portal_wl,
               &Portal_wl::signal_portal_fd_path,
               pipeWire_wl, [this, pipeWire_wl](QString vk_fd, QString vk_path){
           QString framerate = QString::number(this->sliderFrames->value());
+          QString qpMinMax = QString::number(this->sliderOpenh264->value());
           QString keepaliveTime = QString::number(1000/this->sliderFrames->value());
           QString filename;
           if ((ui->comboBoxFormat->currentText() == "mkv") or (ui->comboBoxFormat->currentText() == "mp4")){
@@ -149,7 +173,7 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
               filename = "\"" + ui->lineEditVideoPath->text() + "/" + filename + "\"";
           }
 
-          pipeWire_wl->startStream(vk_fd, vk_path, framerate, keepaliveTime, filename);
+          pipeWire_wl->startStream(vk_fd, vk_path, framerate, keepaliveTime, filename, qpMinMax);
       });
 
       connect(ui->pushButtonStop_wl,
