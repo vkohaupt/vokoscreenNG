@@ -152,6 +152,18 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
               pipeWire_wl,
               [this,
               pipeWire_wl](QString vk_fd, QString vk_path){
+
+          if (sliderScreencastCountDown->value() > 0){
+              QvkCountdown_wl vkCountdown_wl;
+              vkCountdown_wl.timer->start();
+              vkCountdown_wl.animationTimer->start();
+              vkCountdown_wl.countValue = sliderScreencastCountDown->value();
+              int ret = vkCountdown_wl.exec();
+              if (ret == QDialog::Rejected){
+                  return;
+              }
+          };
+
           QString framerate = QString::number(this->sliderFrames->value());
           QString qpMinMax = QString::number(this->sliderOpenh264->value());
           QString keepaliveTime = QString::number(1000/this->sliderFrames->value());
