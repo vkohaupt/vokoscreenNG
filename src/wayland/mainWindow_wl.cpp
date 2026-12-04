@@ -174,14 +174,14 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
               filename = "\"" + ui->lineEditVideoPath->text() + "/" + filename + "\"";
           }
 
-        pipeWire_wl->m_daten.vk_fd = vk_fd;
-        pipeWire_wl->m_daten.vk_path = vk_path;
-        pipeWire_wl->m_daten.framerate = framerate;
-        pipeWire_wl->m_daten.keepaliveTime = keepaliveTime;
-        pipeWire_wl->m_daten.filename = filename;
-        pipeWire_wl->m_daten.qpMinMax = qpMinMax;
+        pipeWire_wl->m_data.vk_fd = vk_fd;
+        pipeWire_wl->m_data.vk_path = vk_path;
+        pipeWire_wl->m_data.framerate = framerate;
+        pipeWire_wl->m_data.keepaliveTime = keepaliveTime;
+        pipeWire_wl->m_data.filename = filename;
+        pipeWire_wl->m_data.qpMinMax = qpMinMax;
 
-        pipeWire_wl->startStream(pipeWire_wl->m_daten);
+        pipeWire_wl->startStream(pipeWire_wl->m_data);
       });
 
       connect(ui->pushButtonStop_wl,

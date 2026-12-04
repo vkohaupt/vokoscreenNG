@@ -9,7 +9,7 @@
 
 #include <gst/app/gstappsink.h>
 
-struct BenutzerDaten {
+struct Data {
     QString vk_fd;
     QString vk_path;
     QString framerate;
@@ -26,11 +26,11 @@ public:
     ~PipeWire_wl();
 
     //bool startStream(QString vk_fd, QString vk_path, QString framerate, QString keepaliveTtime, QString filename, QString qpMinMax);
-    bool startStream(const BenutzerDaten &m_daten);
+    bool startStream(const Data &m_data);
     void stopStream();
     void pauseStream();
     void continueStream();
-    BenutzerDaten m_daten;
+    Data m_data;
 
 signals:
     // Signal wird gefeuert, sobald ein neuer Frame bereitsteht

@@ -54,7 +54,7 @@ GstBusSyncReply PipeWire_wl::call_bus_message(GstBus *bus, GstMessage *message, 
     return GST_BUS_PASS;
 }
 
-bool PipeWire_wl::startStream(const BenutzerDaten &m_daten)
+bool PipeWire_wl::startStream(const Data &m_data)
 {
     cleanupPipeline();
 
@@ -63,16 +63,16 @@ bool PipeWire_wl::startStream(const BenutzerDaten &m_daten)
 
     QStringList stringList;
     stringList << QString("pipewiresrc fd=%1 path=\"%2\" do-timestamp=true resend-last=true keepalive-time=%3")
-                  .arg(m_daten.vk_fd, m_daten.vk_path, m_daten.keepaliveTime);
+                  .arg(m_data.vk_fd, m_data.vk_path, m_data.keepaliveTime);
     stringList << "videoconvert";
     stringList << "videorate";
     stringList << "queue max-size-buffers=0 max-size-time=2000000000 max-size-bytes=0";
-    stringList << QString("video/x-raw, framerate=%1/1").arg(m_daten.framerate);
+    stringList << QString("video/x-raw, framerate=%1/1").arg(m_data.framerate);
 
     QStringList encList;
     encList << "openh264enc name=enc"
-            << QString("qp-min=%1").arg(m_daten.qpMinMax)
-            << QString("qp-max=%1").arg(m_daten.qpMinMax)
+            << QString("qp-min=%1").arg(m_data.qpMinMax)
+            << QString("qp-max=%1").arg(m_data.qpMinMax)
             << "usage-type=camera"
             << "complexity=low"
             << "multi-thread=0"
@@ -81,7 +81,7 @@ bool PipeWire_wl::startStream(const BenutzerDaten &m_daten)
     stringList << encList.join(" ") + " ! h264parse name=parser config-interval=-1";
 
     stringList << "matroskamux name=mux";
-    stringList << QString("filesink location=%1").arg(m_daten.filename);
+    stringList << QString("filesink location=%1").arg(m_data.filename);
 
     QString VK_Pipeline = stringList.join(" ! ");
     qDebug().noquote() << global::nameOutput << VK_Pipeline;
