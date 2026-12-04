@@ -191,6 +191,22 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
           pipeWire_wl->stopStream();
       });
 
+      // Desktop systray KDE roter Punkt entfernen
+      connect(ui->pushButtonStop_wl,
+              &QPushButton::clicked,
+              portal_wl,
+              [this](){
+          portal_wl->slot_stopScreenCast();
+      });
+
+      // Screencast wurde über den Desktop z.b KDE roter Punkt beendet
+      connect(portal_wl,
+              &Portal_wl::signal_portal_stopped,
+              this,
+              [this](){
+          ui->pushButtonStop_wl->click();
+      });
+
       connect(pipeWire_wl,
               &PipeWire_wl::signal_gst_start,
               this,

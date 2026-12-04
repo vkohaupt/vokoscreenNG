@@ -111,6 +111,14 @@ void Portal_wl::slot_handleCreateSessionResponse( uint response, const QVariantM
 
     mSession = results.value( "session_handle" ).toString();
 
+    // Auf dem Desktop wurde z.b im KDE auf den roten Knopf gelickt so das die Aufnahme gestoppt wird
+    QDBusConnection::sessionBus().connect("org.freedesktop.portal.Desktop",
+                                          mSession,
+                                          "org.freedesktop.portal.Session",
+                                          "Closed",
+                                          this,
+                                          SLOT(slot_handleSessionClosed()));
+
     QDBusInterface* portal = screencastPortal();
     if ( !portal ) {
         qDebug().noquote() << global::nameOutput << "Aborted in function: Portal_wl::slot_handleCreateSessionResponse";
@@ -146,6 +154,13 @@ void Portal_wl::slot_handleCreateSessionResponse( uint response, const QVariantM
         emit signal_portal_aborted();
         return;
     }
+}
+
+void Portal_wl::slot_handleSessionClosed()
+{
+    qDebug().noquote() << global::nameOutput << "[Portal] The screencast session was stopped from the desktop";
+    mSession.clear();
+    emit signal_portal_stopped();
 }
 
 void Portal_wl::slot_handleSelectSourcesResponse( uint response, const QVariantMap& results )
