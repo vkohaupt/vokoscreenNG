@@ -122,7 +122,6 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
               &QPushButton::clicked,
               portal_wl,
               [this](){
-
           // Value 1 = MONITOR
           // Value 2 = WINDOW
           uint sourceType = 1;
@@ -150,7 +149,9 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
 
       connect(portal_wl,
               &Portal_wl::signal_portal_fd_path,
-              pipeWire_wl, [this, pipeWire_wl](QString vk_fd, QString vk_path){
+              pipeWire_wl,
+              [this,
+              pipeWire_wl](QString vk_fd, QString vk_path){
           QString framerate = QString::number(this->sliderFrames->value());
           QString qpMinMax = QString::number(this->sliderOpenh264->value());
           QString keepaliveTime = QString::number(1000/this->sliderFrames->value());
@@ -178,7 +179,8 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
 
       connect(ui->pushButtonStop_wl,
               &QPushButton::clicked,
-              this, [pipeWire_wl](){
+              this,
+              [pipeWire_wl](){
           pipeWire_wl->stopStream();
       });
 
