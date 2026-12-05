@@ -40,7 +40,6 @@
 #include <QFileInfo>
 #include <QFile>
 #include <QDateTime>
-#include <QThread>
 #include <QImage>
 #include <QBrush>
 #include <QTimer>

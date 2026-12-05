@@ -147,6 +147,7 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
           portal_wl->slot_startScreenCast(sourceType, mousecursorONOff);
       });
 
+      // Auswahl im Portaldialog wurde getätigt, FD und PATH werden übermittelt
       connect(portal_wl,
               &Portal_wl::signal_portal_fd_path,
               pipeWire_wl,
@@ -196,6 +197,7 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
         pipeWire_wl->startStream(pipeWire_wl->m_data);
       });
 
+      // StopButton wurd geklickt und der GStreamer stream wird gestoppt
       connect(ui->pushButtonStop_wl,
               &QPushButton::clicked,
               this,

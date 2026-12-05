@@ -79,9 +79,9 @@ bool PipeWire_wl::startStream(const Data &m_data)
             << QString("qp-max=%1").arg(m_data.qpMinMax)
             << "usage-type=camera"
             << "complexity=low"
-            << QString("multi-thread=2").arg(QThread::idealThreadCount())
+            << QString("multi-thread=%1").arg(QThread::idealThreadCount())
             << "slice-mode=n-slices"
-            << QString("num-slices=2").arg(QThread::idealThreadCount());
+            << QString("num-slices=%1").arg(QThread::idealThreadCount());
 */
     QStringList encList;
     encList << "openh264enc name=enc"
