@@ -194,10 +194,18 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
         pipeWire_wl->m_data.filename = filename;
         pipeWire_wl->m_data.qpMinMax = qpMinMax;
 
+        const int waitSeconds = sliderSecondWaitBeforeRecording->value();
+        qDebug().noquote() << global::nameOutput << "SecondWaitBeforeRecording:" << waitSeconds;
+
+        QEventLoop loop;
+        QTimer::singleShot(waitSeconds * 1000, &loop, &QEventLoop::quit);
+        loop.exec(); // Wartet hier, verarbeitet aber weiterhin GUI-Events (Klicks, Zeichnen)
+
+        // Wird erst nach Ablauf der Zeit ausgeführt:
         pipeWire_wl->startStream(pipeWire_wl->m_data);
       });
 
-      // StopButton wurd geklickt und der GStreamer stream wird gestoppt
+      // StopButton wurde geklickt und der GStreamer stream wird gestoppt
       connect(ui->pushButtonStop_wl,
               &QPushButton::clicked,
               this,
