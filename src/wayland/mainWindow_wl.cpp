@@ -217,8 +217,16 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
       connect(ui->pushButtonStop_wl,
               &QPushButton::clicked,
               this,
-              [pipeWire_wl](){
+              [this, pipeWire_wl](){
           pipeWire_wl->stopStream();
+
+          // Gui wurde minimiert mit ein showMinimized und wird im folgendem wieder auf dem Bildschirm dargestellt.
+          // Zerstört das native Wayland-Surface komplett
+          destroy();
+          // Status bereinigen
+          setWindowState(Qt::WindowNoState);
+          // Erzeugt ein brandneues Wayland-Surface (Compositor behandelt es wie ein neu geöffnetes Fenster)
+          show();
       });
 
       // Desktop systray KDE roter Punkt entfernen
