@@ -195,6 +195,13 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
         pipeWire_wl->m_data.filename = filename;
         pipeWire_wl->m_data.qpMinMax = qpMinMax;
 
+        if ( ui->checkBoxMinimizedWhenRecordingStarts->isChecked() == true ) {
+            qDebug().noquote() << global::nameOutput << "[Screencast]" << "Minimized window is checked";
+            showMinimized();
+        } else {
+            qDebug().noquote() << global::nameOutput << "[Screencast]" << "Minimized window is not checked";
+        }
+
         const int waitSeconds = sliderSecondWaitBeforeRecording->value();
         qDebug().noquote() << global::nameOutput << "SecondWaitBeforeRecording:" << waitSeconds;
 
