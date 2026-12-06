@@ -16,6 +16,8 @@ struct Data {
     QString keepaliveTime;
     QString filename;
     QString qpMinMax;
+    QString audioEncoder;
+    QStringList audioDevices;
 };
 
 class PipeWire_wl : public QObject {

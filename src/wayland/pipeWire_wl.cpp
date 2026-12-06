@@ -98,14 +98,92 @@ bool PipeWire_wl::startStream(const Data &m_data)
     // config-interval=-1 sorgt dafür, dass SPS/PPS vor jedem Keyframe gesendet werden!
     stringList << encList.join(" ") + " ! h264parse name=parser config-interval=-1";
 
+
+
+
+    // Only if one or more audiodevice is selected
+//    if ( ( VK_getSelectedAudioDevice().count() > 0 ) and ( ui->comboBoxAudioCodec->count() > 0 ) ) {
+    if (m_data.audioDevices.isEmpty() == false){
+        stringList << "queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600";
+        stringList << "mux.";
+    }
+//    }
+
+
+
+    // Pipeline for one selected audiodevice
+//    if ( ( VK_getSelectedAudioDevice().count() == 1 ) and ( ui->comboBoxAudioCodec->count() > 0 ) )
+//    {
+    if (m_data.audioDevices.isEmpty() == false){
+        stringList << "pipewiresrc target-object=" + m_data.audioDevices.at(0).section(":::", 0, 0);
+        stringList << "audioconvert";
+        stringList << "audiorate";
+        stringList << "audio/x-raw, channels=2";
+        stringList << "queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600";
+        stringList << m_data.audioEncoder;
+        stringList << "queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600";
+        stringList << "mux.";
+    }
+//    }
+/*
+    // Pipeline for more as one audiodevice
+    if ( ( VK_getSelectedAudioDevice().count() > 1 ) and ( ui->comboBoxAudioCodec->count() > 0 ) )
+    {
+        if ( ui->checkBoxSeparatedAudioTracks->isChecked() == false ) {
+            for ( int x = 0; x < VK_getSelectedAudioDevice().count(); x++ )
+            {
+                stringList << "pipewiresrc target-object=" + VK_getSelectedAudioDevice().at(x).section(":::", 0, 0);
+                stringList << "audioconvert";
+                stringList << "audioresample";
+                stringList << "queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600";
+                stringList << "mix.";
+            }
+            stringList << "audiomixer name=mix";
+            stringList << "audioconvert";
+            stringList << "audiorate";
+            stringList << "audio/x-raw, channels=2";
+            stringList << "queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600";
+            stringList << ui->comboBoxAudioCodec->currentData().toString();
+            stringList << "queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600";
+            stringList << "mux.";
+        } else {
+            for ( int x = 0; x < VK_getSelectedAudioDevice().count(); x++ ) {
+                stringList << "pipewiresrc target-object=" + VK_getSelectedAudioDevice().at(x).section(":::", 0, 0);
+                stringList << "audio/x-raw,channels=2";
+                stringList << "audioconvert";
+                stringList << "audioresample";
+                stringList << "queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600";
+                stringList << ui->comboBoxAudioCodec->currentData().toString();
+                stringList << "mux.";
+            }
+        }
+    }
+
+*/
+
+
+
+
     stringList << "matroskamux name=mux";
     stringList << QString("filesink location=%1").arg(m_data.filename);
 
-    QString VK_Pipeline = stringList.join(" ! ");
-    qDebug().noquote() << global::nameOutput << VK_Pipeline;
+    QString pipelineString = stringList.join(" ! ");
+    pipelineString = pipelineString.replace( "mix. !", "mix." );
+    pipelineString = pipelineString.replace( "mux. !", "mux." );
+
+    // Strukturierter Ausdruck
+    QString ss = pipelineString;
+    QString string = "";
+    QString nl = "\\";
+    string = ss.prepend( "gst-launch-1.0 -e " + nl + "\n    " );
+    string = ss.replace( "mux.", "mux. " + nl + "\n   " );
+    string = ss.replace( "mix.", "mix. " + nl + "\n   " );
+    string = ss.replace( "!", nl + "\n        !" );
+    string.append( "\n" );
+    qDebug().noquote() << global::nameOutput << string;
 
     GError *error = nullptr;
-    pipeline = gst_parse_launch(VK_Pipeline.toUtf8().constData(), &error);
+    pipeline = gst_parse_launch(pipelineString.toUtf8().constData(), &error);
     if (!pipeline || error) {
         qDebug().noquote() << global::nameOutput << "Pipeline Fehler:" << (error ? error->message : "unbekannt");
         g_clear_error(&error);

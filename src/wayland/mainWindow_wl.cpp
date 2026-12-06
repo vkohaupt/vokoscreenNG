@@ -169,31 +169,44 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
           QString framerate = QString::number(this->sliderFrames->value());
           QString qpMinMax = QString::number(this->sliderOpenh264->value());
           QString keepaliveTime = QString::number(1000/this->sliderFrames->value());
-          QString filename;
+          QString audioEncoder = ui->comboBoxAudioCodec->currentData().toString();
+          QString filePath;
           if ((ui->comboBoxFormat->currentText() == "mkv") or (ui->comboBoxFormat->currentText() == "mp4")){
-              filename = global::name +
+              filePath = global::name +
                       "-" +
                       QDateTime::currentDateTime().toString( "yyyy-MM-dd_hh-mm-ss" ) +
                       "." +
                       ui->comboBoxFormat->currentText();
-              filename = "\"" + ui->lineEditVideoPath->text() + "/" + filename + "\"";
+              filePath = "\"" + ui->lineEditVideoPath->text() + "/" + filePath + "\"";
           }
 
           // Gif wird im Format mkv aufgenommen und später in gif gewandelt
           if (ui->comboBoxFormat->currentText() == "gif"){
-              filename = global::name +
+              filePath = global::name +
                       "-" +
                       QDateTime::currentDateTime().toString( "yyyy-MM-dd_hh-mm-ss" ) +
                       ".mkv";
-              filename = "\"" + ui->lineEditVideoPath->text() + "/" + filename + "\"";
+              filePath = "\"" + ui->lineEditVideoPath->text() + "/" + filePath + "\"";
           }
 
-        pipeWire_wl->m_data.vk_fd = vk_fd;
-        pipeWire_wl->m_data.vk_path = vk_path;
-        pipeWire_wl->m_data.framerate = framerate;
-        pipeWire_wl->m_data.keepaliveTime = keepaliveTime;
-        pipeWire_wl->m_data.filename = filename;
-        pipeWire_wl->m_data.qpMinMax = qpMinMax;
+          // Audiogeräteliste
+          QStringList audioDeviceslist;
+          QList<QCheckBox *> listQCheckBox = ui->scrollAreaWidgetContentsAudioDevices->findChildren<QCheckBox *>();
+          for ( int i = 0; i < listQCheckBox.count(); i++ ) {
+              QCheckBox *checkBox = listQCheckBox.at(i);
+              if ( checkBox->checkState() == Qt::Checked ) {
+                  audioDeviceslist << checkBox->accessibleName();
+              }
+          };
+
+          pipeWire_wl->m_data.vk_fd = vk_fd;
+          pipeWire_wl->m_data.vk_path = vk_path;
+          pipeWire_wl->m_data.framerate = framerate;
+          pipeWire_wl->m_data.keepaliveTime = keepaliveTime;
+          pipeWire_wl->m_data.filename = filePath;
+          pipeWire_wl->m_data.qpMinMax = qpMinMax;
+          pipeWire_wl->m_data.audioEncoder = audioEncoder;
+          pipeWire_wl->m_data.audioDevices = audioDeviceslist;
 
         if ( ui->checkBoxMinimizedWhenRecordingStarts->isChecked() == true ) {
             qDebug().noquote() << global::nameOutput << "[Screencast]" << "Minimized window is checked";
