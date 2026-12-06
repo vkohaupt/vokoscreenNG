@@ -161,6 +161,7 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
               vkCountdown_wl.countValue = sliderScreencastCountDown->value();
               int ret = vkCountdown_wl.exec();
               if (ret == QDialog::Rejected){
+                  portal_wl->slot_stopScreenCast();
                   return;
               }
           };
