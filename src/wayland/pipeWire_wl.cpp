@@ -106,7 +106,8 @@ bool PipeWire_wl::startStream(const Data &m_data)
 
     // Pipeline for one selected audiodevice
     if (!m_data.audioDevices.isEmpty()){
-        stringList << "pipewiresrc name=audio_src do-timestamp=true target-object=" + m_data.audioDevices.at(0).section(":::", 0, 0);
+        QString number = m_data.audioDevices.at(0).section(":::", 0, 0);
+        stringList << QString("pipewiresrc name=audio_src do-timestamp=true target-object=%1").arg(number);
         stringList << "audioconvert";
         stringList << "audiorate";
         stringList << "audio/x-raw, channels=2";
@@ -229,7 +230,6 @@ void PipeWire_wl::continueStream()
 }
 
 
-/*
 void PipeWire_wl::stopStream()
 {
     if (!pipeline) return;
@@ -239,67 +239,27 @@ void PipeWire_wl::stopStream()
     if (isPaused) {
         totalPausedNs += pauseTimer.nsecsElapsed();
         isPaused = false;
+        // Wichtig: Falls pausiert, muss die Pipeline laufen, damit EOS durchfließen kann
+        gst_element_set_state(pipeline, GST_STATE_PLAYING);
     }
 
-    // EOS direkt in das sink-Pad von matroskamux senden, damit die MKV sofort abgeschlossen wird
-    GstElement *mux = gst_bin_get_by_name(GST_BIN(pipeline), "mux");
-    if (mux) {
-        GstPad *sinkPad = gst_element_get_static_pad(mux, "video_0");
-        if (!sinkPad) {
-            // Fallback: erstes verfügbare Sink-Pad von matroskamux holen
-            GstIterator *it = gst_element_iterate_sink_pads(mux);
-            GValue item = G_VALUE_INIT;
-            if (gst_iterator_next(it, &item) == GST_ITERATOR_OK) {
-                sinkPad = GST_PAD(g_value_dup_object(&item));
-                g_value_unset(&item);
-            }
-            gst_iterator_free(it);
-        }
-
-        if (sinkPad) {
-            gst_pad_send_event(sinkPad, gst_event_new_eos());
-            gst_object_unref(sinkPad);
-        } else {
-            gst_element_send_event(pipeline, gst_event_new_eos());
-        }
-        gst_object_unref(mux);
-    } else {
-        gst_element_send_event(pipeline, gst_event_new_eos());
-    }
-}
-*/
-
-// Neuer
-void PipeWire_wl::stopStream()
-{
-    if (!pipeline) return;
-
-    qDebug().noquote() << global::nameOutput << "Sende EOS zum Beenden...";
-
-    if (isPaused) {
-        totalPausedNs += pauseTimer.nsecsElapsed();
-        isPaused = false;
-    }
-
-    // Alle pipewiresrc-Elemente (Screen + Audio) in der Pipeline suchen und EOS senden
-    bool sentToAnySrc = false;
-    GstIterator *it = gst_bin_iterate_sources(GST_BIN(pipeline));
-    GValue item = G_VALUE_INIT;
-
-    while (gst_iterator_next(it, &item) == GST_ITERATOR_OK) {
-        GstElement *src = GST_ELEMENT(g_value_get_object(&item));
+    // Hilfsfunktion (Lambda), die das EOS direkt in den Datenstrom hinter die Live-Source schiebt
+    auto sendEosToSrcPad = [this](const char* srcName) {
+        GstElement *src = gst_bin_get_by_name(GST_BIN(pipeline), srcName);
         if (src) {
-            qDebug().noquote() << global::nameOutput << "Sende EOS an Source:" << GST_ELEMENT_NAME(src);
-            gst_element_send_event(src, gst_event_new_eos());
-            sentToAnySrc = true;
+            GstPad *srcpad = gst_element_get_static_pad(src, "src");
+            if (srcpad) {
+                qDebug().noquote() << global::nameOutput << "Sende EOS an SrcPad von:" << srcName;
+                gst_pad_push_event(srcpad, gst_event_new_eos());
+                gst_object_unref(srcpad);
+            }
+            gst_object_unref(src);
         }
-        g_value_unset(&item);
-    }
-    gst_iterator_free(it);
+    };
 
-    if (!sentToAnySrc) {
-        gst_element_send_event(pipeline, gst_event_new_eos());
-    }
+    // Beide Sources (Video & Audio) beenden, damit der Muxer sauber abschließen kann
+    sendEosToSrcPad("screen_src");
+    sendEosToSrcPad("audio_src");
 }
 
 
