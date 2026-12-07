@@ -106,7 +106,7 @@ bool PipeWire_wl::startStream(const Data &m_data)
 
     // Pipeline for one selected audiodevice
     if (!m_data.audioDevices.isEmpty()){
-        stringList << "pipewiresrc name=audio_src target-object=" + m_data.audioDevices.at(0).section(":::", 0, 0);
+        stringList << "pipewiresrc name=audio_src do-timestamp=true target-object=" + m_data.audioDevices.at(0).section(":::", 0, 0);
         stringList << "audioconvert";
         stringList << "audiorate";
         stringList << "audio/x-raw, channels=2";
@@ -228,6 +228,8 @@ void PipeWire_wl::continueStream()
     qDebug().noquote() << global::nameOutput << "Continue record";
 }
 
+
+/*
 void PipeWire_wl::stopStream()
 {
     if (!pipeline) return;
@@ -265,6 +267,41 @@ void PipeWire_wl::stopStream()
         gst_element_send_event(pipeline, gst_event_new_eos());
     }
 }
+*/
+
+// Neuer
+void PipeWire_wl::stopStream()
+{
+    if (!pipeline) return;
+
+    qDebug().noquote() << global::nameOutput << "Sende EOS zum Beenden...";
+
+    if (isPaused) {
+        totalPausedNs += pauseTimer.nsecsElapsed();
+        isPaused = false;
+    }
+
+    // Alle pipewiresrc-Elemente (Screen + Audio) in der Pipeline suchen und EOS senden
+    bool sentToAnySrc = false;
+    GstIterator *it = gst_bin_iterate_sources(GST_BIN(pipeline));
+    GValue item = G_VALUE_INIT;
+
+    while (gst_iterator_next(it, &item) == GST_ITERATOR_OK) {
+        GstElement *src = GST_ELEMENT(g_value_get_object(&item));
+        if (src) {
+            qDebug().noquote() << global::nameOutput << "Sende EOS an Source:" << GST_ELEMENT_NAME(src);
+            gst_element_send_event(src, gst_event_new_eos());
+            sentToAnySrc = true;
+        }
+        g_value_unset(&item);
+    }
+    gst_iterator_free(it);
+
+    if (!sentToAnySrc) {
+        gst_element_send_event(pipeline, gst_event_new_eos());
+    }
+}
+
 
 void PipeWire_wl::cleanupPipeline()
 {
