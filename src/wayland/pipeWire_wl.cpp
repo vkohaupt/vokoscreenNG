@@ -64,7 +64,7 @@ bool PipeWire_wl::startStream(const Data &m_data)
     isPaused = false;
 
     QStringList stringList;
-    stringList << QString("pipewiresrc fd=%1 path=\"%2\" do-timestamp=true resend-last=true keepalive-time=%3")
+    stringList << QString("pipewiresrc name=screen_src fd=%1 path=\"%2\" do-timestamp=true resend-last=true keepalive-time=%3")
                   .arg(m_data.vk_fd, m_data.vk_path, m_data.keepaliveTime);
     stringList << "videoconvert";
     stringList << "videorate";
@@ -106,7 +106,7 @@ bool PipeWire_wl::startStream(const Data &m_data)
 
     // Pipeline for one selected audiodevice
     if (!m_data.audioDevices.isEmpty()){
-        stringList << "pipewiresrc target-object=" + m_data.audioDevices.at(0).section(":::", 0, 0);
+        stringList << "pipewiresrc name=audio_src target-object=" + m_data.audioDevices.at(0).section(":::", 0, 0);
         stringList << "audioconvert";
         stringList << "audiorate";
         stringList << "audio/x-raw, channels=2";
