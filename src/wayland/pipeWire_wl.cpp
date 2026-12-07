@@ -98,23 +98,14 @@ bool PipeWire_wl::startStream(const Data &m_data)
     // config-interval=-1 sorgt dafür, dass SPS/PPS vor jedem Keyframe gesendet werden!
     stringList << encList.join(" ") + " ! h264parse name=parser config-interval=-1";
 
-
-
-
     // Only if one or more audiodevice is selected
-//    if ( ( VK_getSelectedAudioDevice().count() > 0 ) and ( ui->comboBoxAudioCodec->count() > 0 ) ) {
-    if (m_data.audioDevices.isEmpty() == false){
+    if (!m_data.audioDevices.isEmpty()){
         stringList << "queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600";
         stringList << "mux.";
     }
-//    }
-
-
 
     // Pipeline for one selected audiodevice
-//    if ( ( VK_getSelectedAudioDevice().count() == 1 ) and ( ui->comboBoxAudioCodec->count() > 0 ) )
-//    {
-    if (m_data.audioDevices.isEmpty() == false){
+    if (!m_data.audioDevices.isEmpty()){
         stringList << "pipewiresrc target-object=" + m_data.audioDevices.at(0).section(":::", 0, 0);
         stringList << "audioconvert";
         stringList << "audiorate";
@@ -124,45 +115,6 @@ bool PipeWire_wl::startStream(const Data &m_data)
         stringList << "queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600";
         stringList << "mux.";
     }
-//    }
-/*
-    // Pipeline for more as one audiodevice
-    if ( ( VK_getSelectedAudioDevice().count() > 1 ) and ( ui->comboBoxAudioCodec->count() > 0 ) )
-    {
-        if ( ui->checkBoxSeparatedAudioTracks->isChecked() == false ) {
-            for ( int x = 0; x < VK_getSelectedAudioDevice().count(); x++ )
-            {
-                stringList << "pipewiresrc target-object=" + VK_getSelectedAudioDevice().at(x).section(":::", 0, 0);
-                stringList << "audioconvert";
-                stringList << "audioresample";
-                stringList << "queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600";
-                stringList << "mix.";
-            }
-            stringList << "audiomixer name=mix";
-            stringList << "audioconvert";
-            stringList << "audiorate";
-            stringList << "audio/x-raw, channels=2";
-            stringList << "queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600";
-            stringList << ui->comboBoxAudioCodec->currentData().toString();
-            stringList << "queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600";
-            stringList << "mux.";
-        } else {
-            for ( int x = 0; x < VK_getSelectedAudioDevice().count(); x++ ) {
-                stringList << "pipewiresrc target-object=" + VK_getSelectedAudioDevice().at(x).section(":::", 0, 0);
-                stringList << "audio/x-raw,channels=2";
-                stringList << "audioconvert";
-                stringList << "audioresample";
-                stringList << "queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600";
-                stringList << ui->comboBoxAudioCodec->currentData().toString();
-                stringList << "mux.";
-            }
-        }
-    }
-
-*/
-
-
-
 
     stringList << "matroskamux name=mux";
     stringList << QString("filesink location=%1").arg(m_data.filename);

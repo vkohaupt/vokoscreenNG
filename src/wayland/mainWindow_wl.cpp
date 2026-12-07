@@ -222,7 +222,7 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
         QTimer::singleShot(waitSeconds * 1000, &loop, &QEventLoop::quit);
         loop.exec(); // Wartet hier, verarbeitet aber weiterhin GUI-Events (Klicks, Zeichnen)
 
-        // Wird erst nach Ablauf der Zeit ausgeführt:
+        // Wird erst nach Ablauf des EventLoop ausgeführt:
         pipeWire_wl->startStream(pipeWire_wl->m_data);
       });
 
@@ -234,12 +234,14 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
           pipeWire_wl->stopStream();
 
           // Gui wurde minimiert mit ein showMinimized und wird im folgendem wieder auf dem Bildschirm dargestellt.
-          // Zerstört das native Wayland-Surface komplett
-          destroy();
-          // Status bereinigen
-          setWindowState(Qt::WindowNoState);
-          // Erzeugt ein brandneues Wayland-Surface (Compositor behandelt es wie ein neu geöffnetes Fenster)
-          show();
+          if(ui->checkBoxMinimizedWhenRecordingStarts->isChecked() == true){
+              // Zerstört das native Wayland-Surface komplett
+              destroy();
+              // Status bereinigen
+              setWindowState(Qt::WindowNoState);
+              // Erzeugt ein brandneues Wayland-Surface (Compositor behandelt es wie ein neu geöffnetes Fenster)
+              show();
+          }
       });
 
       // Desktop systray KDE roter Punkt entfernen
@@ -300,14 +302,14 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
           ui->pushButtonPause_wl->setVisible(true);
           ui->pushButtonContinue_wl->setHidden(true);
       });
-    // ---------------------- Ende GStreamer --------------------------
+      // ---------------------- Ende GStreamer --------------------------
 
 
-    vkLicenses = new QvkLicenses( ui->pushButtonLicense );
-    vkImageFromTabs_wl = new QvkImageFromTabs_wl(ui);
-    vkHelpBrowser_wl = new QvkHelpBrowser_wl();
-    vkHelpBrowser_wl->set_GuiUi(ui);
-    vkHelpBrowser_wl->set_init();
+      vkLicenses = new QvkLicenses( ui->pushButtonLicense );
+      vkImageFromTabs_wl = new QvkImageFromTabs_wl(ui);
+      vkHelpBrowser_wl = new QvkHelpBrowser_wl();
+      vkHelpBrowser_wl->set_GuiUi(ui);
+      vkHelpBrowser_wl->set_init();
 
     // Misc
     videoFileSystemWatcher = new QFileSystemWatcher();
@@ -1645,9 +1647,7 @@ void QvkMainWindow_wl::slot_start_gst( QString vk_fd, QString vk_path )
         stringList << "filesink location=\"" + ui->lineEditVideoPath->text() + "/" + newVideoFilename + "\"";
     }
 
-
     newConvertVideoFileName = ui->lineEditVideoPath->text() + "/" + newVideoFilename;
-
 
     QString VK_Pipeline = stringList.join( " ! " );
     VK_Pipeline = VK_Pipeline.replace( "mix. !", "mix." );
