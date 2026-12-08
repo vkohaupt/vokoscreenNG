@@ -45,6 +45,8 @@ private:
     qint64 totalPausedNs = 0; // Gesamte pausierte Zeit in Nanosekunden
     bool isPaused = false;
     void cleanupPipeline();
+    int countSelectedAudioDevices = 0;
+    QStringList audioStringList;
 
     GstElement *pipeline = nullptr;
     GstElement *appsink = nullptr;

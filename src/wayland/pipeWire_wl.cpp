@@ -63,6 +63,10 @@ bool PipeWire_wl::startStream(const Data &m_data)
     totalPausedNs = 0;
     isPaused = false;
 
+    // Anzahl der ausgewählten Audiogeräte ermitteln
+    countSelectedAudioDevices = m_data.audioDevices.count();
+    audioStringList = m_data.audioDevices;
+
     QStringList stringList;
     stringList << QString("pipewiresrc name=screen_src fd=%1 path=\"%2\" do-timestamp=true resend-last=true keepalive-time=%3")
                   .arg(m_data.vk_fd, m_data.vk_path, m_data.keepaliveTime);
@@ -106,8 +110,8 @@ bool PipeWire_wl::startStream(const Data &m_data)
 
     // Pipeline for one selected audiodevice
     if (!m_data.audioDevices.isEmpty()){
-        QString number = m_data.audioDevices.at(0).section(":::", 0, 0);
-        stringList << QString("pipewiresrc name=audio_src do-timestamp=true target-object=%1").arg(number);
+        QString idFromAudioDevice = m_data.audioDevices.at(0).section(":::", 0, 0);
+        stringList << QString("pipewiresrc name=audio_src_%1 do-timestamp=true target-object=%1").arg(idFromAudioDevice);
         stringList << "audioconvert";
         stringList << "audiorate";
         stringList << "audio/x-raw, channels=2";
@@ -259,7 +263,11 @@ void PipeWire_wl::stopStream()
 
     // Beide Sources (Video & Audio) beenden, damit der Muxer sauber abschließen kann
     sendEosToSrcPad("screen_src");
-    sendEosToSrcPad("audio_src");
+
+    for(int x = 0; x < audioStringList.count(); x++){
+        QString id = audioStringList.at(x).section(":::", 0, 0);
+        sendEosToSrcPad(QString("audio_src_%1").arg(id).toLatin1());
+    }
 }
 
 
