@@ -110,7 +110,7 @@ bool PipeWire_wl::startStream(const Data &m_data)
     }
 
     // Pipeline for one selected audiodevice
-    if (!m_data.audioDevices.isEmpty()){
+    if (m_data.audioDevices.count() == 1){
         QString idFromAudioDevice = m_data.audioDevices.at(0).section(":::", 0, 0);
         stringList << QString("pipewiresrc name=audio_src_%1 do-timestamp=true target-object=%1").arg(idFromAudioDevice);
         stringList << "audioconvert";
