@@ -56,6 +56,7 @@ GstBusSyncReply PipeWire_wl::call_bus_message(GstBus *bus, GstMessage *message, 
     return GST_BUS_PASS;
 }
 
+
 bool PipeWire_wl::startStream(const Data &m_data)
 {
     cleanupPipeline();
@@ -113,7 +114,8 @@ bool PipeWire_wl::startStream(const Data &m_data)
         QString idFromAudioDevice = m_data.audioDevices.at(0).section(":::", 0, 0);
         stringList << QString("pipewiresrc name=audio_src_%1 do-timestamp=true target-object=%1").arg(idFromAudioDevice);
         stringList << "audioconvert";
-        stringList << "audiorate";
+        // WICHTIG: Name "audiorate_audio" vergeben, damit wir hier die Probe anhängen können
+        stringList << "audiorate name=audiorate_audio";
         stringList << "audio/x-raw, channels=2";
         stringList << "queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600";
         stringList << m_data.audioEncoder;
@@ -148,43 +150,55 @@ bool PipeWire_wl::startStream(const Data &m_data)
         return false;
     }
 
-    // Pad-Probe direkt am src-Pad von h264parse:
+    // Gemeinsame Callback-Funktion für Video- und Audio-Probe:
     // Übernimmt sowohl das Pausieren (DROP) als auch die exakte Zeitstempel-Korrektur
-    GstElement *parser = gst_bin_get_by_name(GST_BIN(pipeline), "parser");
-    if (parser) {
-        GstPad *srcPad = gst_element_get_static_pad(parser, "src");
-        if (srcPad) {
-            gst_pad_add_probe(srcPad, GST_PAD_PROBE_TYPE_BUFFER,
-                [](GstPad *pad, GstPadProbeInfo *info, gpointer user_data) -> GstPadProbeReturn {
-                    Q_UNUSED(pad);
-                    PipeWire_wl *self = static_cast<PipeWire_wl*>(user_data);
-                    GstBuffer *buf = GST_PAD_PROBE_INFO_BUFFER(info);
+    auto pauseProbeCallback = [](GstPad *pad, GstPadProbeInfo *info, gpointer user_data) -> GstPadProbeReturn {
+        Q_UNUSED(pad);
+        PipeWire_wl *self = static_cast<PipeWire_wl*>(user_data);
+        GstBuffer *buf = GST_PAD_PROBE_INFO_BUFFER(info);
 
-                    if (!buf) return GST_PAD_PROBE_OK;
+        if (!buf) return GST_PAD_PROBE_OK;
 
-                    // Solange pausiert: Buffer sauber droppen (Events bleiben unberührt!)
-                    if (self->isPaused) {
-                        return GST_PAD_PROBE_DROP;
-                    }
-
-                    buf = gst_buffer_make_writable(buf);
-                    GST_PAD_PROBE_INFO_DATA(info) = buf;
-
-                    guint64 offset = static_cast<guint64>(self->totalPausedNs);
-
-                    if (GST_BUFFER_PTS_IS_VALID(buf)) {
-                        GST_BUFFER_PTS(buf) = (GST_BUFFER_PTS(buf) > offset)
-                                              ? (GST_BUFFER_PTS(buf) - offset) : 0;
-                    }
-                    if (GST_BUFFER_DTS_IS_VALID(buf)) {
-                        GST_BUFFER_DTS(buf) = (GST_BUFFER_DTS(buf) > offset)
-                                              ? (GST_BUFFER_DTS(buf) - offset) : 0;
-                    }
-                    return GST_PAD_PROBE_OK;
-                }, this, nullptr);
-            gst_object_unref(srcPad);
+        // Solange pausiert: Buffer sauber droppen (Events bleiben unberührt!)
+        if (self->isPaused) {
+            return GST_PAD_PROBE_DROP;
         }
-        gst_object_unref(parser);
+
+        buf = gst_buffer_make_writable(buf);
+        GST_PAD_PROBE_INFO_DATA(info) = buf;
+
+        guint64 offset = static_cast<guint64>(self->totalPausedNs);
+
+        if (GST_BUFFER_PTS_IS_VALID(buf)) {
+            GST_BUFFER_PTS(buf) = (GST_BUFFER_PTS(buf) > offset)
+                                  ? (GST_BUFFER_PTS(buf) - offset) : 0;
+        }
+        if (GST_BUFFER_DTS_IS_VALID(buf)) {
+            GST_BUFFER_DTS(buf) = (GST_BUFFER_DTS(buf) > offset)
+                                  ? (GST_BUFFER_DTS(buf) - offset) : 0;
+        }
+        return GST_PAD_PROBE_OK;
+    };
+
+    // Hilfsfunktion zum Anhängen der Probe an das src-Pad eines beliebigen Elements
+    auto attachPauseProbe = [this, pauseProbeCallback](const char *elementName) {
+        GstElement *elem = gst_bin_get_by_name(GST_BIN(pipeline), elementName);
+        if (elem) {
+            GstPad *srcPad = gst_element_get_static_pad(elem, "src");
+            if (srcPad) {
+                gst_pad_add_probe(srcPad, GST_PAD_PROBE_TYPE_BUFFER, pauseProbeCallback, this, nullptr);
+                gst_object_unref(srcPad);
+            }
+            gst_object_unref(elem);
+        }
+    };
+
+    // 1. Probe für Video anhängen
+    attachPauseProbe("parser");
+
+    // 2. Probe für Audio anhängen (falls ein Audiogerät aktiv ist)
+    if (!m_data.audioDevices.isEmpty()) {
+        attachPauseProbe("audiorate_audio");
     }
 
     GstBus *bus = gst_pipeline_get_bus(GST_PIPELINE(pipeline));
@@ -200,6 +214,8 @@ bool PipeWire_wl::startStream(const Data &m_data)
 
     return true;
 }
+
+
 
 void PipeWire_wl::pauseStream()
 {
