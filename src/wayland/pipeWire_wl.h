@@ -17,7 +17,7 @@ struct Data {
     QString filename;
     QString qpMinMax;
     QString audioEncoder;
-    QStringList audioDevices;
+    QStringList audioDevices; // Enhält nur die selected audio devices
 };
 
 class PipeWire_wl : public QObject {
@@ -27,7 +27,6 @@ public:
     explicit PipeWire_wl(QObject *parent = nullptr);
     ~PipeWire_wl();
 
-    //bool startStream(QString vk_fd, QString vk_path, QString framerate, QString keepaliveTtime, QString filename, QString qpMinMax);
     bool startStream(const Data &m_data);
     void stopStream();
     void pauseStream();
@@ -45,8 +44,7 @@ private:
     qint64 totalPausedNs = 0; // Gesamte pausierte Zeit in Nanosekunden
     bool isPaused = false;
     void cleanupPipeline();
-    int countSelectedAudioDevices = 0;
-    QStringList audioStringList;
+    QStringList audioStringList; // Enhält nur die selected audio devices
 
     GstElement *pipeline = nullptr;
     GstElement *appsink = nullptr;

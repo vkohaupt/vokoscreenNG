@@ -63,10 +63,7 @@ bool PipeWire_wl::startStream(const Data &m_data)
 
     totalPausedNs = 0;
     isPaused = false;
-
-    // Anzahl der ausgewählten Audiogeräte ermitteln
-    countSelectedAudioDevices = m_data.audioDevices.count();
-    audioStringList = m_data.audioDevices;
+    audioStringList = m_data.audioDevices; // Enhält nur die selected audio devices
 
     QStringList stringList;
     stringList << QString("pipewiresrc name=screen_src fd=%1 path=\"%2\" do-timestamp=true resend-last=true keepalive-time=%3")
