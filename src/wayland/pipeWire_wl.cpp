@@ -108,11 +108,11 @@ bool PipeWire_wl::startStream(const Data &m_data)
 
     // Pipeline for one selected audiodevice
     if (m_data.audioDevices.count() == 1){
-        QString idFromAudioDevice = m_data.audioDevices.at(0).section(":::", 0, 0);
-        stringList << QString("pipewiresrc name=audio_src_%1 do-timestamp=true target-object=%1").arg(idFromAudioDevice);
+        QString id = m_data.audioDevices.at(0).section(":::", 0, 0);
+        stringList << QString("pipewiresrc name=audio_src_%1 do-timestamp=true target-object=%1").arg(id);
         stringList << "audioconvert";
         // WICHTIG: Name "audiorate_audio" vergeben, damit wir hier die Probe anhängen können
-        stringList << "audiorate name=audiorate_audio";
+        stringList << QString("audiorate name=audiorate_%1").arg(id);
         stringList << "audio/x-raw, channels=2";
         stringList << "queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600";
         stringList << m_data.audioEncoder;
@@ -124,7 +124,7 @@ bool PipeWire_wl::startStream(const Data &m_data)
     if (m_data.audioDevices.count() > 1) {
         for(int x = 0; x < m_data.audioDevices.count(); x++){
             QString id = m_data.audioDevices.at(x).section(":::", 0, 0);
-            stringList << QString("pipewiresrc name=audio_src_%1 target-object=%1").arg(id);
+            stringList << QString("pipewiresrc name=audio_src_%1 do-timestamp=true target-object=%1").arg(id);
             stringList << "audioconvert";
             stringList << "audioresample";
             stringList << "queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600";
@@ -214,9 +214,17 @@ bool PipeWire_wl::startStream(const Data &m_data)
     attachPauseProbe("parser");
 
     // 2. Probe für Audio anhängen (falls ein Audiogerät aktiv ist)
+    // if (!m_data.audioDevices.isEmpty()) {
+    //     attachPauseProbe("audiorate_audio");
+    // }
     if (!m_data.audioDevices.isEmpty()) {
-        attachPauseProbe("audiorate_audio");
+        for (int x = 0; x < m_data.audioDevices.count(); x++){
+            QString id = m_data.audioDevices.at(x).section(":::", 0, 0);
+            attachPauseProbe(QString("audiorate_%1").arg(id).toLatin1());
+            qDebug().noquote() << global::nameOutput << "Probe" << QString("audiorate_%1").arg(id).toLatin1();
+        }
     }
+
 
     GstBus *bus = gst_pipeline_get_bus(GST_PIPELINE(pipeline));
     gst_bus_set_sync_handler(bus, (GstBusSyncHandler)call_bus_message, this, nullptr);
