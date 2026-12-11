@@ -100,7 +100,6 @@ bool PipeWire_wl::startStream(const Data &m_data)
         stringList << QString("pipewiresrc name=audio_src_%1 do-timestamp=true target-object=%1").arg(id);
         stringList << "audioconvert";
         stringList << "audioresample"; // NEU: Resampling auf 48kHz ermöglichen
-        // WICHTIG: Name "audiorate_audio" vergeben, damit wir hier die Probe anhängen können
         stringList << QString("audiorate name=audiorate_%1").arg(id);
         stringList << "audio/x-raw, rate=48000, channels=2"; // ANGEPASST: Feste 48kHz
         stringList << "queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600";
