@@ -73,18 +73,6 @@ bool PipeWire_wl::startStream(const Data &m_data)
     stringList << "queue max-size-buffers=0 max-size-time=2000000000 max-size-bytes=0";
     stringList << QString("video/x-raw, framerate=%1/1").arg(m_data.framerate);
 
-    // Hinweis zum Überprüfen ob mehere Kerne herangezogen werden
-    // Konsole --> htop --> Shift H zeigt alle Kerne
-//    QStringList encList;
-//    encList << "openh264enc name=enc"
-//            << QString("qp-min=%1").arg(m_data.qpMinMax)
-//            << QString("qp-max=%1").arg(m_data.qpMinMax)
-//            << "usage-type=camera"
-//            << "complexity=low"
-//            << QString("multi-thread=%1").arg(QThread::idealThreadCount())
-//            << "slice-mode=n-slices"
-//            << QString("num-slices=%1").arg(QThread::idealThreadCount());
-
     QStringList encList;
     encList << "openh264enc name=enc"
             << "rate-control=off" // Wichtig: Deaktiviert das Bitraten-Limit, damit qp-min/qp-max greifen
@@ -111,9 +99,10 @@ bool PipeWire_wl::startStream(const Data &m_data)
         QString id = m_data.audioDevices.at(0).section(":::", 0, 0);
         stringList << QString("pipewiresrc name=audio_src_%1 do-timestamp=true target-object=%1").arg(id);
         stringList << "audioconvert";
+        stringList << "audioresample"; // NEU: Resampling auf 48kHz ermöglichen
         // WICHTIG: Name "audiorate_audio" vergeben, damit wir hier die Probe anhängen können
         stringList << QString("audiorate name=audiorate_%1").arg(id);
-        stringList << "audio/x-raw, channels=2";
+        stringList << "audio/x-raw, rate=48000, channels=2"; // ANGEPASST: Feste 48kHz
         stringList << "queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600";
         stringList << m_data.audioEncoder;
         stringList << "queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600";
@@ -127,13 +116,14 @@ bool PipeWire_wl::startStream(const Data &m_data)
             stringList << QString("pipewiresrc name=audio_src_%1 do-timestamp=true target-object=%1").arg(id);
             stringList << "audioconvert";
             stringList << "audioresample";
+            stringList << "audio/x-raw, rate=48000, channels=2"; // NEU: Einheitliche 48kHz vor dem Mixer
             stringList << "queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600";
             stringList << "mix.";
         }
         stringList << "audiomixer name=mix";
         stringList << "audioconvert";
         stringList << "audiorate name=audiorate_mix";
-        stringList << "audio/x-raw, channels=2";
+        stringList << "audio/x-raw, rate=48000, channels=2"; // ANGEPASST: Konsistente 48kHz nach dem Mixer
         stringList << "queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600";
         stringList << m_data.audioEncoder;
         stringList << "queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600";
@@ -326,3 +316,5 @@ void PipeWire_wl::cleanupPipeline()
 
     qDebug().noquote() << global::nameOutput << "Pipeline sauber beendet und freigegeben";
 }
+
+
