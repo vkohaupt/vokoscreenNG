@@ -24,7 +24,6 @@
 #define QVKAUDIOPIPEWIREWATCHER_WL_H
 
 #include <gst/gst.h>
-#include "ui_formMainWindow_wl.h"
 
 #include <QObject>
 #include <QString>
@@ -35,7 +34,7 @@ class QvkAudioPipewireWatcher_wl: public QObject
 
 
 public:
-    QvkAudioPipewireWatcher_wl(Ui_formMainWindow_wl *ui_mainwindow);
+    QvkAudioPipewireWatcher_wl();
     virtual ~QvkAudioPipewireWatcher_wl();
     void startAudioPipewireMonitoring();
     static GstBusSyncReply my_AudioPipewire_func(GstBus *bus, GstMessage *message, gpointer data );
@@ -45,7 +44,6 @@ public slots:
 
 
 private:
-    Ui_formMainWindow_wl *ui;
 
 
 private slots:

@@ -26,9 +26,8 @@
 #include <QString>
 #include <QMetaObject>
 
-QvkAudioPipewireWatcher_wl::QvkAudioPipewireWatcher_wl( Ui_formMainWindow_wl *ui_mainwindow )
+QvkAudioPipewireWatcher_wl::QvkAudioPipewireWatcher_wl()
 {
-    ui = ui_mainwindow;
     startAudioPipewireMonitoring();
 }
 

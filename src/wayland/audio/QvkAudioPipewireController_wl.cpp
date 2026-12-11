@@ -36,7 +36,7 @@ QvkAudioPipewireController_wl::QvkAudioPipewireController_wl(Ui_formMainWindow_w
 
     ui->verticalLayoutAudioDevices->setAlignment(Qt::AlignLeft | Qt::AlignTop);
 
-    vkAudioPipewireWatcher_wl = new QvkAudioPipewireWatcher_wl(ui);
+    vkAudioPipewireWatcher_wl = new QvkAudioPipewireWatcher_wl();
     connect(vkAudioPipewireWatcher_wl,
             &QvkAudioPipewireWatcher_wl::signal_audio_added_removed,
             this,
