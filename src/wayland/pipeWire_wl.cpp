@@ -132,7 +132,7 @@ bool PipeWire_wl::startStream(const Data &m_data)
         }
         stringList << "audiomixer name=mix";
         stringList << "audioconvert";
-        stringList << "audiorate";
+        stringList << "audiorate name=audiorate_mix";
         stringList << "audio/x-raw, channels=2";
         stringList << "queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600";
         stringList << m_data.audioEncoder;
@@ -213,16 +213,14 @@ bool PipeWire_wl::startStream(const Data &m_data)
     // 1. Probe für Video anhängen
     attachPauseProbe("parser");
 
-    // 2. Probe für Audio anhängen (falls ein Audiogerät aktiv ist)
-    // if (!m_data.audioDevices.isEmpty()) {
-    //     attachPauseProbe("audiorate_audio");
-    // }
-    if (!m_data.audioDevices.isEmpty()) {
-        for (int x = 0; x < m_data.audioDevices.count(); x++){
-            QString id = m_data.audioDevices.at(x).section(":::", 0, 0);
-            attachPauseProbe(QString("audiorate_%1").arg(id).toLatin1());
-            qDebug().noquote() << global::nameOutput << "Probe" << QString("audiorate_%1").arg(id).toLatin1();
-        }
+    // 2. Probe für Audio anhängen (falls ein oder mehrere Audiogeräte aktiv sind)
+    if (m_data.audioDevices.count() == 1) {
+        QString id = m_data.audioDevices.at(0).section(":::", 0, 0);
+        attachPauseProbe(QString("audiorate_%1").arg(id).toLatin1());
+        qDebug().noquote() << global::nameOutput << "Probe" << QString("audiorate_%1").arg(id).toLatin1();
+    } else if (m_data.audioDevices.count() > 1) {
+        attachPauseProbe("audiorate_mix");
+        qDebug().noquote() << global::nameOutput << "Probe audiorate_mix";
     }
 
 
@@ -239,7 +237,6 @@ bool PipeWire_wl::startStream(const Data &m_data)
 
     return true;
 }
-
 
 
 void PipeWire_wl::pauseStream()
