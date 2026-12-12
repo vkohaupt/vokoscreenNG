@@ -152,7 +152,7 @@ void QvkRegionMargins_wl::slot_margins_response_snapshot( uint responseCode, QVa
         QString filePath_org = fileInfo.absoluteFilePath();
 
         if ( filePath_org > "" ) {
-            if ( whatWasClicked == "pushButtonStart" ) {
+            //if ( whatWasClicked == "pushButtonStart" ) {
                 /*
             * Hinweis für alle Ränder
             * Die Pixel werden von der Mitte zum Rand hin ausgwertet.
@@ -202,7 +202,7 @@ void QvkRegionMargins_wl::slot_margins_response_snapshot( uint responseCode, QVa
                 setVisible( false );
 
                 emit signal_regionMargins();
-            }
+            //}
         }
     } else {
         setVisible( false );

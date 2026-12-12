@@ -117,6 +117,11 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
 
     ui->pushButtonContinue_wl->setHidden(true);
     // ---------------------- Beginn GStreamer --------------------------
+
+    connect(ui->radioButtonScreencastArea, &QRadioButton::clicked, vkRegionMargins_wl, [=](){
+       vkRegionMargins_wl->slot_singleShot(true);
+    });
+
     PipeWire_wl *pipeWire_wl = new PipeWire_wl(this);
     connect(ui->pushButtonStart_wl,
             &QPushButton::clicked,
@@ -164,8 +169,6 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
                 return;
             }
         };
-
-
 
         QString framerate = QString::number(this->sliderFrames->value());
         QString qpMinMax = QString::number(this->sliderOpenh264->value());
@@ -1232,6 +1235,10 @@ QString QvkMainWindow_wl::get_Area_Videocrop()
     divRight  = vkRegionMargins_wl->get_right();
     divBottom = vkRegionMargins_wl->get_bottom();
     divLeft   = vkRegionMargins_wl->get_left();
+
+
+    qDebug() << "**********" << divTop << divRight << divBottom << divLeft;
+
 
     QString top    = QString::number( vkRegionChoise_wl->get_YRecordArea() + divTop );
     QString right  = QString::number( vkRegionChoise_wl->get_width_from_window() - ( vkRegionChoise_wl->get_XRecordArea() + vkRegionChoise_wl->get_WidthRecordArea() - divRight ) );
