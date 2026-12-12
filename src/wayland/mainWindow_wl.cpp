@@ -117,96 +117,107 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
 
     ui->pushButtonContinue_wl->setHidden(true);
     // ---------------------- Beginn GStreamer --------------------------
-      PipeWire_wl *pipeWire_wl = new PipeWire_wl(this);
-      connect(ui->pushButtonStart_wl,
-              &QPushButton::clicked,
-              portal_wl,
-              [this](){
-          // Value 1 = MONITOR
-          // Value 2 = WINDOW
-          uint sourceType = 1;
-          if (ui->radioButtonScreencastFullscreen->isChecked()){
-              qDebug();
-              qDebug().noquote() << global::nameOutput << "Start portal fullscreen";
-              sourceType = 1;
-          }
+    PipeWire_wl *pipeWire_wl = new PipeWire_wl(this);
+    connect(ui->pushButtonStart_wl,
+            &QPushButton::clicked,
+            portal_wl,
+            [this](){
+        // Value 1 = MONITOR
+        // Value 2 = WINDOW
+        uint sourceType = 1;
+        if (ui->radioButtonScreencastFullscreen->isChecked()){
+            qDebug();
+            qDebug().noquote() << global::nameOutput << "Start portal fullscreen";
+            sourceType = 1;
+        }
 
-          if (ui->radioButtonScreencastWindow->isChecked()){
-              qDebug();
-              qDebug().noquote() << global::nameOutput << "Start portal window";
-              sourceType = 2;
-          }
+        if (ui->radioButtonScreencastWindow->isChecked()){
+            qDebug();
+            qDebug().noquote() << global::nameOutput << "Start portal window";
+            sourceType = 2;
+        }
 
-          // Value 1 = HIDDEN;
-          // Value 2 = EMBEDDED;
-          uint mousecursorONOff = 2;
-          if ( ui->checkBoxMouseCursorOnOff->isChecked() == true ) {
-              qDebug().noquote() << global::nameOutput << "Mouse cursor is not recording";
-              mousecursorONOff = 1;
-          }
-          portal_wl->slot_startScreenCast(sourceType, mousecursorONOff);
-      });
+        // Value 1 = HIDDEN;
+        // Value 2 = EMBEDDED;
+        uint mousecursorONOff = 2;
+        if ( ui->checkBoxMouseCursorOnOff->isChecked() == true ) {
+            qDebug().noquote() << global::nameOutput << "Mouse cursor is not recording";
+            mousecursorONOff = 1;
+        }
+        portal_wl->slot_startScreenCast(sourceType, mousecursorONOff);
+    });
 
-      // Auswahl im Portaldialog wurde getätigt, FD und PATH werden übermittelt
-      connect(portal_wl,
-              &Portal_wl::signal_portal_fd_path,
-              pipeWire_wl,
-              [this,
-              pipeWire_wl](QString vk_fd, QString vk_path){
+    // Auswahl im Portaldialog wurde getätigt, FD und PATH werden übermittelt
+    connect(portal_wl,
+            &Portal_wl::signal_portal_fd_path,
+            pipeWire_wl,
+            [this,
+            pipeWire_wl](QString vk_fd, QString vk_path){
+        if (sliderScreencastCountDown->value() > 0){
+            QvkCountdown_wl vkCountdown_wl;
+            vkCountdown_wl.timer->start();
+            vkCountdown_wl.animationTimer->start();
+            vkCountdown_wl.countValue = sliderScreencastCountDown->value();
+            int ret = vkCountdown_wl.exec();
+            if (ret == QDialog::Rejected){
+                portal_wl->slot_stopScreenCast();
+                return;
+            }
+        };
 
-          if (sliderScreencastCountDown->value() > 0){
-              QvkCountdown_wl vkCountdown_wl;
-              vkCountdown_wl.timer->start();
-              vkCountdown_wl.animationTimer->start();
-              vkCountdown_wl.countValue = sliderScreencastCountDown->value();
-              int ret = vkCountdown_wl.exec();
-              if (ret == QDialog::Rejected){
-                  portal_wl->slot_stopScreenCast();
-                  return;
-              }
-          };
 
-          QString framerate = QString::number(this->sliderFrames->value());
-          QString qpMinMax = QString::number(this->sliderOpenh264->value());
-          QString keepaliveTime = QString::number(1000/this->sliderFrames->value());
-          QString audioEncoder = ui->comboBoxAudioCodec->currentData().toString();
-          QString filePath;
-          if ((ui->comboBoxFormat->currentText() == "mkv") or (ui->comboBoxFormat->currentText() == "mp4")){
-              filePath = global::name +
-                      "-" +
-                      QDateTime::currentDateTime().toString( "yyyy-MM-dd_hh-mm-ss" ) +
-                      "." +
-                      ui->comboBoxFormat->currentText();
-              filePath = "\"" + ui->lineEditVideoPath->text() + "/" + filePath + "\"";
-          }
 
-          // Gif wird im Format mkv aufgenommen und später in gif gewandelt
-          if (ui->comboBoxFormat->currentText() == "gif"){
-              filePath = global::name +
-                      "-" +
-                      QDateTime::currentDateTime().toString( "yyyy-MM-dd_hh-mm-ss" ) +
-                      ".mkv";
-              filePath = "\"" + ui->lineEditVideoPath->text() + "/" + filePath + "\"";
-          }
+        QString framerate = QString::number(this->sliderFrames->value());
+        QString qpMinMax = QString::number(this->sliderOpenh264->value());
+        QString keepaliveTime = QString::number(1000/this->sliderFrames->value());
+        QString audioEncoder = ui->comboBoxAudioCodec->currentData().toString();
+        QString filePath;
+        if ((ui->comboBoxFormat->currentText() == "mkv") or (ui->comboBoxFormat->currentText() == "mp4")){
+            filePath = global::name +
+                    "-" +
+                    QDateTime::currentDateTime().toString( "yyyy-MM-dd_hh-mm-ss" ) +
+                    "." +
+                    ui->comboBoxFormat->currentText();
+            filePath = "\"" + ui->lineEditVideoPath->text() + "/" + filePath + "\"";
+        }
 
-          // Audiogeräteliste
-          QStringList audioDeviceslist;
-          QList<QCheckBox *> listQCheckBox = ui->scrollAreaWidgetContentsAudioDevices->findChildren<QCheckBox *>();
-          for ( int i = 0; i < listQCheckBox.count(); i++ ) {
-              QCheckBox *checkBox = listQCheckBox.at(i);
-              if ( checkBox->checkState() == Qt::Checked ) {
-                  audioDeviceslist << checkBox->accessibleName();
-              }
-          };
+        // Gif wird im Format mkv aufgenommen und später in gif gewandelt
+        if (ui->comboBoxFormat->currentText() == "gif"){
+            filePath = global::name +
+                    "-" +
+                    QDateTime::currentDateTime().toString( "yyyy-MM-dd_hh-mm-ss" ) +
+                    ".mkv";
+            filePath = "\"" + ui->lineEditVideoPath->text() + "/" + filePath + "\"";
+        }
 
-          pipeWire_wl->m_data.vk_fd = vk_fd;
-          pipeWire_wl->m_data.vk_path = vk_path;
-          pipeWire_wl->m_data.framerate = framerate;
-          pipeWire_wl->m_data.keepaliveTime = keepaliveTime;
-          pipeWire_wl->m_data.filename = filePath;
-          pipeWire_wl->m_data.qpMinMax = qpMinMax;
-          pipeWire_wl->m_data.audioEncoder = audioEncoder;
-          pipeWire_wl->m_data.audioDevices = audioDeviceslist;
+        // Audiogeräteliste
+        QStringList audioDeviceslist;
+        QList<QCheckBox *> listQCheckBox = ui->scrollAreaWidgetContentsAudioDevices->findChildren<QCheckBox *>();
+        for ( int i = 0; i < listQCheckBox.count(); i++ ) {
+            QCheckBox *checkBox = listQCheckBox.at(i);
+            if ( checkBox->checkState() == Qt::Checked ) {
+                audioDeviceslist << checkBox->accessibleName();
+            }
+        };
+
+        bool areaRecord = false;
+        QString areaValues = "";
+        if (ui->radioButtonScreencastArea->isChecked()){
+            areaRecord = true;
+            areaValues = get_Area_Videocrop();
+        }
+
+        pipeWire_wl->m_data.vk_fd = vk_fd;
+        pipeWire_wl->m_data.vk_path = vk_path;
+        pipeWire_wl->m_data.framerate = framerate;
+        pipeWire_wl->m_data.keepaliveTime = keepaliveTime;
+        pipeWire_wl->m_data.filename = filePath;
+        pipeWire_wl->m_data.qpMinMax = qpMinMax;
+        pipeWire_wl->m_data.audioEncoder = audioEncoder;
+        pipeWire_wl->m_data.audioDevices = audioDeviceslist;
+        pipeWire_wl->m_data.areaRecord = areaRecord;
+        pipeWire_wl->m_data.areaValues = areaValues;
+
 
         if ( ui->checkBoxMinimizedWhenRecordingStarts->isChecked() == true ) {
             qDebug().noquote() << global::nameOutput << "[Screencast]" << "Minimized window is checked";
@@ -224,92 +235,96 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
 
         // Wird erst nach Ablauf des EventLoop ausgeführt:
         pipeWire_wl->startStream(pipeWire_wl->m_data);
-      });
+    });
 
-      // StopButton wurde geklickt und der GStreamer stream wird gestoppt
-      connect(ui->pushButtonStop_wl,
-              &QPushButton::clicked,
-              this,
-              [this, pipeWire_wl](){
-          pipeWire_wl->stopStream();
+    // StopButton wurde geklickt und der GStreamer stream wird gestoppt
+    connect(ui->pushButtonStop_wl,
+            &QPushButton::clicked,
+            this,
+            [this, pipeWire_wl](){
+        pipeWire_wl->stopStream();
 
-          // Gui wurde minimiert mit ein showMinimized und wird im folgendem wieder auf dem Bildschirm dargestellt.
-          if(ui->checkBoxMinimizedWhenRecordingStarts->isChecked() == true){
-              // Zerstört das native Wayland-Surface komplett
-              destroy();
-              // Status bereinigen
-              setWindowState(Qt::WindowNoState);
-              // Erzeugt ein brandneues Wayland-Surface (Compositor behandelt es wie ein neu geöffnetes Fenster)
-              show();
-          }
-      });
+        // Gui wurde minimiert mit ein showMinimized und wird im folgendem wieder auf dem Bildschirm dargestellt.
+        if(ui->checkBoxMinimizedWhenRecordingStarts->isChecked() == true){
+            // Zerstört das native Wayland-Surface komplett
+            destroy();
+            // Status bereinigen
+            setWindowState(Qt::WindowNoState);
+            // Erzeugt ein brandneues Wayland-Surface (Compositor behandelt es wie ein neu geöffnetes Fenster)
+            show();
+        }
 
-      // Desktop systray KDE roter Punkt entfernen
-      connect(ui->pushButtonStop_wl,
-              &QPushButton::clicked,
-              portal_wl,
-              [this](){
-          portal_wl->slot_stopScreenCast();
-      });
+        if (ui->radioButtonScreencastArea->isChecked() == true){
+            vkRegionChoise_wl->set_recordMode(false);
+        }
+    });
 
-      // Screencast wurde über den Desktop z.b KDE roter Punkt beendet
-      connect(portal_wl,
-              &Portal_wl::signal_portal_stopped,
-              this,
-              [this](){
-          ui->pushButtonStop_wl->click();
-      });
+    // Desktop systray KDE roter Punkt entfernen
+    connect(ui->pushButtonStop_wl,
+            &QPushButton::clicked,
+            portal_wl,
+            [this](){
+        portal_wl->slot_stopScreenCast();
+    });
 
-      connect(pipeWire_wl,
-              &PipeWire_wl::signal_gst_start,
-              this,
-              [this](){
-          ui->pushButtonStart_wl->setEnabled(false);
-          ui->pushButtonStop_wl->setEnabled(true);
-          ui->pushButtonPause_wl->setEnabled(true);
-      });
+    // Screencast wurde über den Desktop z.b KDE roter Punkt beendet
+    connect(portal_wl,
+            &Portal_wl::signal_portal_stopped,
+            this,
+            [this](){
+        ui->pushButtonStop_wl->click();
+    });
 
-      connect(pipeWire_wl,
-              &PipeWire_wl::signal_gst_eos,
-              this,
-              [this](){
-          ui->pushButtonStart_wl->setEnabled(true);
-          ui->pushButtonStop_wl->setEnabled(false);
-          ui->pushButtonPause_wl->setEnabled(false);
+    connect(pipeWire_wl,
+            &PipeWire_wl::signal_gst_start,
+            this,
+            [this](){
+        ui->pushButtonStart_wl->setEnabled(false);
+        ui->pushButtonStop_wl->setEnabled(true);
+        ui->pushButtonPause_wl->setEnabled(true);
+    });
 
-          ui->pushButtonPause_wl->setVisible(true);
-          ui->pushButtonContinue_wl->setHidden(true);
-      });
+    connect(pipeWire_wl,
+            &PipeWire_wl::signal_gst_eos,
+            this,
+            [this](){
+        ui->pushButtonStart_wl->setEnabled(true);
+        ui->pushButtonStop_wl->setEnabled(false);
+        ui->pushButtonPause_wl->setEnabled(false);
 
-      connect(ui->pushButtonPause_wl,
-              &QPushButton::clicked,
-              pipeWire_wl,
-              [=](){
-          pipeWire_wl->pauseStream();
-          ui->pushButtonStop_wl->setEnabled(true);
+        ui->pushButtonPause_wl->setVisible(true);
+        ui->pushButtonContinue_wl->setHidden(true);
+    });
 
-          ui->pushButtonPause_wl->setHidden(true);
-          ui->pushButtonContinue_wl->setVisible(true);
-      });
+    connect(ui->pushButtonPause_wl,
+            &QPushButton::clicked,
+            pipeWire_wl,
+            [=](){
+        pipeWire_wl->pauseStream();
+        ui->pushButtonStop_wl->setEnabled(true);
 
-      connect(ui->pushButtonContinue_wl,
-              &QPushButton::clicked,
-              pipeWire_wl,
-              [=](){
-          pipeWire_wl->continueStream();
-          ui->pushButtonStop_wl->setEnabled(true);
+        ui->pushButtonPause_wl->setHidden(true);
+        ui->pushButtonContinue_wl->setVisible(true);
+    });
 
-          ui->pushButtonPause_wl->setVisible(true);
-          ui->pushButtonContinue_wl->setHidden(true);
-      });
-      // ---------------------- Ende GStreamer --------------------------
+    connect(ui->pushButtonContinue_wl,
+            &QPushButton::clicked,
+            pipeWire_wl,
+            [=](){
+        pipeWire_wl->continueStream();
+        ui->pushButtonStop_wl->setEnabled(true);
+
+        ui->pushButtonPause_wl->setVisible(true);
+        ui->pushButtonContinue_wl->setHidden(true);
+    });
+    // ---------------------- Ende GStreamer --------------------------
 
 
-      vkLicenses = new QvkLicenses( ui->pushButtonLicense );
-      vkImageFromTabs_wl = new QvkImageFromTabs_wl(ui);
-      vkHelpBrowser_wl = new QvkHelpBrowser_wl();
-      vkHelpBrowser_wl->set_GuiUi(ui);
-      vkHelpBrowser_wl->set_init();
+    vkLicenses = new QvkLicenses( ui->pushButtonLicense );
+    vkImageFromTabs_wl = new QvkImageFromTabs_wl(ui);
+    vkHelpBrowser_wl = new QvkHelpBrowser_wl();
+    vkHelpBrowser_wl->set_GuiUi(ui);
+    vkHelpBrowser_wl->set_init();
 
     // Misc
     videoFileSystemWatcher = new QFileSystemWatcher();
@@ -350,8 +365,8 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
     connect(vkConvert_mkv_gif_wl,
             &QvkConvert_mkv_gif_wl::signal_gst_stream_start,
             this, [=](){
-        ui->pushButtonStop->setDisabled(true);
-        ui->pushButtonPause->setDisabled(true);
+        ui->pushButtonStop_wl->setDisabled(true);
+        ui->pushButtonPause_wl->setDisabled(true);
     });
 
     QList<QScreen *> screen = QGuiApplication::screens();
@@ -640,7 +655,7 @@ void QvkMainWindow_wl::closeEvent( QCloseEvent *event )
     qDebug();
     qDebug().noquote() << global::nameOutput << "QvkMainWindow_wl::closeEvent Begin close";
 
-    ui->pushButtonStop->click();
+    ui->pushButtonStop_wl->click();
     vkSettings_wl.saveAll( ui, this );
     vkSettings_wl.saveAreaScreencast( vkRegionChoise_wl->get_XRecordArea() / vkRegionChoise_wl->screen()->devicePixelRatio(),
                                       vkRegionChoise_wl->get_YRecordArea() / vkRegionChoise_wl->screen()->devicePixelRatio(),
@@ -891,7 +906,7 @@ void QvkMainWindow_wl::get_system_info()
     qDebug().noquote() << global::nameOutput << global::name << "running as:" << QGuiApplication::platformName() << "client";
     qDebug().noquote() << global::nameOutput << global::name << "running on:" << qgetenv( "XDG_SESSION_TYPE" ).toLower();
     qDebug().noquote() << global::nameOutput << "Desktop:" << qgetenv( "XDG_CURRENT_DESKTOP" );
-    if ( qgetenv( "XDG_CURRENT_DESKTOP" ) == "KDE" ) {
+/*    if ( qgetenv( "XDG_CURRENT_DESKTOP" ) == "KDE" ) {
         qDebug().noquote() << global::nameOutput << "KDE Version:" << get_KDE_Version();
         if ( get_KDE_Version() >= "6" ) {
             ui->radioButtonScreencastFullscreen->setText( ui->radioButtonScreencastFullscreen->text() +
@@ -901,6 +916,7 @@ void QvkMainWindow_wl::get_system_info()
             ui->toolButtonScreencastAreaReset->hide();
         }
     }
+*/
     if ( QSystemTrayIcon::isSystemTrayAvailable() == true ) {
         qDebug().noquote() << global::nameOutput << "Systray: Supported";
     } else {
@@ -989,24 +1005,8 @@ void QvkMainWindow_wl::set_CornerWidget()
 
 void QvkMainWindow_wl::set_Connects()
 {
-    connect(ui->pushButtonStart, &QPushButton::clicked, this, [=](){ui->pushButtonStart->setDisabled(true);});
-    connect(ui->pushButtonStart, &QPushButton::clicked, this, [=](){ui->radioButtonScreencastFullscreen->setDisabled(true);});
-    connect(ui->pushButtonStart, &QPushButton::clicked, this, [=](){ui->radioButtonScreencastWindow->setDisabled(true);});
-    connect(ui->pushButtonStart, &QPushButton::clicked, this, [=](){ui->radioButtonScreencastArea->setDisabled(true);});
-    connect(ui->pushButtonStart, &QPushButton::clicked, this, [=](){ui->frameVideoPath->setDisabled(true);});
-    connect(ui->pushButtonStart, &QPushButton::clicked, this, [=](){ui->toolButtonScreencastAreaReset->setDisabled(true);});
-    connect(ui->pushButtonStart, &QPushButton::clicked, this, [=](){ui->frame_video->setDisabled(true);});
-    connect(ui->pushButtonStart, &QPushButton::clicked, this, [=](){ui->frame_audio->setDisabled(true);});
-    connect(ui->pushButtonStart, &QPushButton::clicked, this, [=](){ui->frame_3->setDisabled(true);});
-    connect(ui->pushButtonStart, &QPushButton::clicked, vkRegionMargins_wl, [=](){vkRegionMargins_wl->whatWasClicked = "pushButtonStart";});
-    connect(ui->pushButtonStart, &QPushButton::clicked, this,               [=](){whatWasClicked = "pushButtonStart";});
-    connect(ui->pushButtonStart, &QPushButton::clicked, this, [=](){slot_pre_portal_start();});
-    connect(vkRegionMargins_wl,  &QvkRegionMargins_wl::signal_regionMargins, this, [=](){slot_portal_start();});
+//    connect(vkRegionMargins_wl,  &QvkRegionMargins_wl::signal_regionMargins, this, [=](){slot_portal_start();});
 
-    connect(ui->pushButtonStop, &QPushButton::clicked, this, [=](){slot_stop();});
-    connect(this, &QvkMainWindow_wl::signal_gst_pipeline_finished, this, [=](){ui->pushButtonStop->setDisabled(true);});
-    connect(this, &QvkMainWindow_wl::signal_gst_pipeline_finished, this, [=](){ui->pushButtonStart->setEnabled(true);});
-    connect(this, &QvkMainWindow_wl::signal_gst_pipeline_finished, this, [=](){ui->pushButtonPause->setDisabled(true);});
     connect(this, &QvkMainWindow_wl::signal_gst_pipeline_finished, this, [=](){ui->radioButtonScreencastFullscreen->setEnabled(true);});
     connect(this, &QvkMainWindow_wl::signal_gst_pipeline_finished, this, [=](){ui->radioButtonScreencastWindow->setEnabled(true);});
     connect(this, &QvkMainWindow_wl::signal_gst_pipeline_finished, this, [=](){ui->radioButtonScreencastArea->setEnabled(true);});
@@ -1021,19 +1021,6 @@ void QvkMainWindow_wl::set_Connects()
     });
     connect(this, &QvkMainWindow_wl::signal_gst_pipeline_finished, this, [=](){portal_wl->slot_stopScreenCast();});
 
-    connect(ui->pushButtonPause, &QPushButton::clicked, this, [=](){slot_Pause();});
-    connect(ui->pushButtonPause, &QPushButton::clicked, this, [=](){ui->pushButtonPause->hide();});
-    connect(ui->pushButtonPause, &QPushButton::clicked, this, [=](){ui->pushButtonContinue->show();});
-    connect(ui->pushButtonPause, &QPushButton::clicked, this, [=](){ui->pushButtonStop->setDisabled(true);});
-    connect(ui->pushButtonPause, &QPushButton::clicked, this, [=](){ui->pushButtonContinue->setEnabled(true);});
-
-    connect(ui->pushButtonContinue, &QPushButton::clicked, this, [=](){slot_Continue();});
-    connect(ui->pushButtonContinue, &QPushButton::clicked, this, [=](){ui->pushButtonContinue->setDisabled(true);});
-    connect(ui->pushButtonContinue, &QPushButton::clicked, this, [=](){ui->pushButtonContinue->hide();});
-    connect(ui->pushButtonContinue, &QPushButton::clicked, this, [=](){ui->pushButtonPause->show();});
-    connect(ui->pushButtonContinue, &QPushButton::clicked, this, [=](){ui->pushButtonStop->setEnabled(true);});
-    ui->pushButtonContinue->hide();
-
     connect(ui->pushButtonOpenfolder, &QPushButton::clicked, this, [=](){slot_folder();});
     connect(ui->pushButtonSnapshot_2, &QPushButton::clicked, this, [=](){ui->pushButtonSnapshot->click();});
     connect(ui->pushButtonSnapshotOpenFolder_2, &QPushButton::clicked, this, [=](){ui->pushButtonSnapshotOpenFolder->click();});
@@ -1041,9 +1028,6 @@ void QvkMainWindow_wl::set_Connects()
     connect(ui->radioButtonScreencastFullscreen, &QRadioButton::clicked, this, [=](){ui->toolButtonScreencastAreaReset->setDisabled(true);});
     connect(ui->radioButtonScreencastWindow,     &QRadioButton::clicked, this, [=](){ui->toolButtonScreencastAreaReset->setDisabled(true);});
     connect(ui->radioButtonScreencastArea,       &QRadioButton::clicked, this, [=](){ui->toolButtonScreencastAreaReset->setEnabled(true);});
-
-//    connect(portal_wl, &Portal_wl::signal_portal_fd_path, this, [=](QString vk_fd, QString vk_path){slot_pre_start(vk_fd,vk_path);});
-//    connect(portal_wl, &Portal_wl::signal_portal_aborted, this, [=](){slot_portal_dialog_aborted();});
 
     connect(ui->toolButtonScreencastAreaReset, &QToolButton::clicked, this, [=](){vkRegionChoise_wl->slot_areaReset();});
     connect(ui->toolButtonFramesReset,         &QToolButton::clicked, this, [=](){sliderFrames->setValue(25);});
@@ -1214,6 +1198,7 @@ void QvkMainWindow_wl::supportedImageFormats()
 //
 //------------------------------------------------
 
+/*
 void QvkMainWindow_wl::slot_pre_portal_start()
 {
     qDebug().noquote() << global::nameOutput << "[QvkMainWindow_wl] slot_pre_portal_start()";
@@ -1231,46 +1216,7 @@ void QvkMainWindow_wl::slot_pre_portal_start()
         slot_portal_start();
     }
 }
-
-
-void QvkMainWindow_wl::slot_portal_start()
-{
-    // Value 1 = MONITOR
-    // Value 2 = WINDOW
-    uint sourceType = 1;
-    if ( ui->radioButtonScreencastFullscreen->isChecked() ) {
-        qDebug();
-        qDebug().noquote() << global::nameOutput << "Start portal fullscreen";
-        sourceType = 1;
-    }
-
-    if ( ui->radioButtonScreencastWindow->isChecked() ) {
-        qDebug();
-        qDebug().noquote() << global::nameOutput << "Start portal window";
-        sourceType = 2;
-    }
-
-    if ( ui->radioButtonScreencastArea->isChecked() ) {
-        qDebug();
-        qDebug().noquote() << global::nameOutput << "Start portal area";
-        sourceType = 1;
-    }
-
-    // Value 1 = HIDDEN;
-    // Value 2 = EMBEDDED;
-    uint mousecursorONOff = 2;
-    if ( ui->checkBoxMouseCursorOnOff->isChecked() == true ) {
-        qDebug().noquote() << global::nameOutput << "Mouse cursor is not recording";
-        mousecursorONOff = 1;
-    }
-
-    if ( ui->checkBoxMouseCursorOnOff->isChecked() == false ) {
-        qDebug().noquote() << global::nameOutput << "Mouse cursor is recording";
-        mousecursorONOff = 2;
-    }
-
-    portal_wl->slot_startScreenCast( sourceType, mousecursorONOff );
-}
+*/
 
 
 QString QvkMainWindow_wl::get_Area_Videocrop()
@@ -1303,456 +1249,10 @@ QString QvkMainWindow_wl::get_Area_Videocrop()
 }
 
 
-void QvkMainWindow_wl::slot_pre_start( QString vk_fd, QString vk_path )
-{
-
-    if ( ui->checkBoxMinimizedWhenRecordingStarts->isChecked() == true ) {
-        qDebug().noquote() << global::nameOutput << "[Screencast]" << "Minimized this window is checked";
-        showMinimized();
-    } else {
-        qDebug().noquote() << global::nameOutput << "[Screencast]" << "Minimized this window is not checked";
-    }
-
-    if ( sliderScreencastCountDown->value() > 0 ) {
-        QvkCountdown_wl vkCountdown_wl;
-        vkCountdown_wl.timer->start();
-        vkCountdown_wl.animationTimer->start();
-        vkCountdown_wl.countValue = sliderScreencastCountDown->value();
-        int ret = vkCountdown_wl.exec();
-
-        if ( ret == QDialog::Accepted ) {
-            if ( QSystemTrayIcon::isSystemTrayAvailable() == true ) {
-                vkSystray->startAction->setDisabled(true);
-                vkSystray->stopAction->setEnabled(true);
-                vkSystray->pauseAction->setEnabled(true);
-                vkSystray->continueAction->setDisabled(true);
-                vkSystray->slot_setRecordIcon();
-            }
-            slot_start_gst( vk_fd, vk_path );
-        }
-
-        if ( ret == QDialog::Rejected ) {
-            ui->pushButtonStart->setEnabled( true );
-            ui->pushButtonStop->setDisabled( true );
-            ui->radioButtonScreencastFullscreen->setEnabled( true );
-            ui->radioButtonScreencastWindow->setEnabled( true );
-            ui->radioButtonScreencastArea->setEnabled( true );
-            if ( ui->radioButtonScreencastArea->isChecked() == true ){
-                ui->toolButtonScreencastAreaReset->setEnabled( true );
-            }
-            ui->frameVideoPath->setEnabled( true );
-            ui->frame_video->setEnabled( true );
-            ui->frame_audio->setEnabled( true );
-            ui->frame_3->setEnabled( true );
-            if ( ui->checkBoxMinimizedWhenRecordingStarts->isChecked() == true ) {
-                qDebug().noquote() << global::nameOutput << "[Screencast]" << "Minimized this window is checked";
-                hide();
-                show();
-            }
-            if ( QSystemTrayIcon::isSystemTrayAvailable() == true ) {
-                vkSystray->startAction->setEnabled(true);
-                vkSystray->stopAction->setDisabled(true);
-                vkSystray->pauseAction->setDisabled(true);
-                vkSystray->continueAction->setDisabled(true);
-                vkSystray->slot_setSystrayIcon();
-            }
-            portal_wl->slot_stopScreenCast();
-        }
-
-    } else {
-        slot_start_gst( vk_fd, vk_path );
-        if ( QSystemTrayIcon::isSystemTrayAvailable() == true ) {
-            vkSystray->startAction->setDisabled(true);
-            vkSystray->stopAction->setEnabled(true);
-            vkSystray->pauseAction->setEnabled(true);
-            vkSystray->continueAction->setDisabled(true);
-            vkSystray->slot_setRecordIcon();
-        }
-    }
-}
-
-
-QString QvkMainWindow_wl::Pipeline_structured_output( QString pipeline )
-{
-    QString string;
-    QString nl;
-
-    nl = "\\";
-    string = pipeline.prepend( "gst-launch-1.0 -e " + nl + "\n    " );
-
-    string = pipeline.replace( "mux.", "mux. " + nl + "\n   " );
-    string = pipeline.replace( "mix.", "mix. " + nl + "\n   " );
-    string = pipeline.replace( "!", nl + "\n        !" );
-    string.append( "\n" );
-    return string;
-}
-
-
-QStringList QvkMainWindow_wl::VK_getSelectedAudioDevice()
-{
-    QStringList list;
-    QList<QCheckBox *> listQCheckBox = ui->scrollAreaWidgetContentsAudioDevices->findChildren<QCheckBox *>();
-    for ( int i = 0; i < listQCheckBox.count(); i++ ) {
-        QCheckBox *checkBox = listQCheckBox.at(i);
-        if ( checkBox->checkState() == Qt::Checked ) {
-            list << checkBox->accessibleName();
-        }
-    }
-    return list;
-}
-
-
-//---------------------------------------------------------------------------------------------------
-GstBusSyncReply QvkMainWindow_wl::call_bus_message( GstBus *bus, GstMessage *message, gpointer data )
-{
-    Q_UNUSED(bus);
-    switch (GST_MESSAGE_TYPE (message)){
-    case GST_MESSAGE_ERROR:
-        qDebug().noquote() << global::nameOutput << "GST_MESSAGE_ERROR";
-        break;
-    case GST_MESSAGE_EOS:{
-        qDebug().noquote() << global::nameOutput << "GST_MESSAGE_EOS";
-        QvkMainWindow_wl *self = static_cast<QvkMainWindow_wl*>(data);
-        QMetaObject::invokeMethod(self, [self, message](){
-            emit self->signal_gst_eos();
-        }, Qt::QueuedConnection);
-        break;
-    }
-    case GST_MESSAGE_DURATION_CHANGED:{
-        qDebug().noquote() << global::nameOutput << "GST_MESSAGE_DURATION_CHANGED";
-        break;
-    }
-    case GST_MESSAGE_STEP_DONE:{
-        qDebug().noquote() << global::nameOutput << "GST_MESSAGE_STEP_DONE";
-        break;
-    }
-    case GST_MESSAGE_TAG:{
-        qDebug().noquote() << global::nameOutput << "GST_MESSAGE_TAG";
-        break;
-    }
-    case GST_MESSAGE_STATE_CHANGED:{
-        QvkMainWindow_wl *self = static_cast<QvkMainWindow_wl*>(data);
-        GstElement *pipelineSelf = self->pipeline;
-        if (GST_MESSAGE_SRC(message) == GST_OBJECT(pipelineSelf)){
-            GstState old_state, new_state, pending;
-            gst_message_parse_state_changed(message, &old_state, &new_state, &pending);
-            qDebug().noquote() << global::nameOutput << "Pipeline state changed from:"
-                               << gst_element_state_get_name(old_state)
-                               << "to" << gst_element_state_get_name(new_state);
-        }
-
-        break;
-    }
-    case GST_MESSAGE_STREAM_START:{
-        qDebug().noquote() << global::nameOutput << "GST_MESSAGE_STREAM_START";
-        break;
-    }
-    case GST_MESSAGE_APPLICATION:{
-        qDebug().noquote() << global::nameOutput << "GST_MESSAGE_APPLICATION";
-        break;
-    }
-    default:
-        break;
-    }
-
-    return GST_BUS_PASS;
-}
-
-
-/*
-rate-control=quality (0): Schaltet die automatische Begrenzung ab und zwingt den Encoder,
-sich rein auf das visuelle Ergebnis zu konzentrieren.
-
-gop-size: Ein höherer Abstand zwischen den Schlüsselbildern (Keyframes) erhöht die Qualität
-bei gleichbleibender Bitrate drastisch, da weniger speicherintensive I-Frames erzeugt werden.
-
-complexity=high (2): Aktiviert alle erweiterten Algorithmen des Encoders, um das Bild sauberer
-zu berechnen (kostet etwas mehr CPU).
-
-slice-num=1: Verhindert, dass das Bild in unabhängige Streifen (Slices) zerlegt wird.
-Ein einziges Slice liefert die beste Bildqualität.
-
-        // 1. Qualitäts-Modus aktivieren (0 = Quality, 1 = Bitrate)
-        g_object_set(G_OBJECT(encoder), "rate-control", 0, NULL);
-
-        // 2. Ziel-Bitrate extrem hoch ansetzen (Wert in Bits pro Sekunde, z.B. 25 Mbit/s)
-        g_object_set(G_OBJECT(encoder), "bitrate", 25000000, NULL);
-
-        // 3. Maximale Berechnungs-Komplexität für das beste Bild (0 = Low, 1 = Medium, 2 = High)
-        g_object_set(G_OBJECT(encoder), "complexity", 2, NULL);
-
-        // 4. GOP-Größe erhöhen (z.B. alle 90 Bilder ein Keyframe bei 30fps = alle 3 Sekunden)
-        g_object_set(G_OBJECT(encoder), "gop-size", 90, NULL);
-
-        // 5. Slice-Anzahl auf 1 setzen (keine Zerstückelung des Bildes)
-        g_object_set(G_OBJECT(encoder), "slice-num", 1, NULL);
-
-        // 6. Adaptive Quantisierung einschalten (optimiert Details basierend auf Bewegung)
-        g_object_set(G_OBJECT(encoder), "adaptive-quantization", TRUE, NULL);
-    }
-*/
-
-void QvkMainWindow_wl::slot_start_gst( QString vk_fd, QString vk_path )
-{
-    ui->pushButtonStop->setEnabled( true );
-    ui->pushButtonPause->setEnabled( true );
-
-    QThread::msleep( static_cast<unsigned long>( sliderSecondWaitBeforeRecording->value()) * 1000 );
-    qDebug().noquote() << global::nameOutput << "SecondWaitBeforeRecording:" << sliderSecondWaitBeforeRecording->value();
-    qDebug().noquote();
-
-    /*
-    resend-last=true:
-    Diese Eigenschaft gehört nativ zu pipewiresrc.
-    Sie sorgt dafür, dass PipeWire den exakt gleichen
-    (zuletzt gecachten) Frame sofort noch einmal in die Pipeline schiebt,
-    wenn die Desktop-Oberfläche keine neuen Änderungen meldet.
-
-    keepalive-time=40:
-    Steuert das periodische Senden des letzten Video- oder Audio-Frames (Buffers),
-    falls vom Quellgerät oder Server über einen längeren Zeitraum keine neuen Daten empfangen werden.
-
-    max-size-time=2000000000 (2 Sekunden):
-    Der Wert wird in Nanosekunden angegeben.
-    2.000.000.000 Nanosekunden entsprechen exakt 2 Sekunden Pufferzeit.
-    Wenn Ihr System (z. B. durch den Encoder) kurz ausgelastet ist,
-    kann die Queue Bilder von bis zu 2 Sekunden zwischenspeichern,
-    ohne dass die Aufnahme abbricht oder Frames verloren gehen.
-
-    max-size-buffers=0 (Deaktiviert):
-    Wir limitieren nicht nach der Anzahl der Bilder.
-    Da Sie bei 10 fps in 2 Sekunden genau 20 Frames haben,
-    regelt das Zeitlimit dies bereits perfekt.
-
-    max-size-bytes=0 (Deaktiviert):
-    Wir limitieren nicht nach der Speichergröße in Bytes.
-    Da Bildschirminhalte mal sehr einfach (Terminal = wenige Bytes)
-    und mal sehr komplex (Video/Spiel = viele Bytes) sind,
-    ist ein Byte-Limit hier gefährlich und kann zum vorzeitigen Blockieren führen.
-    */
-    QStringList stringList;
-    stringList << QString("pipewiresrc fd=")
-                  .append(vk_fd)
-                  .append(" path=")
-                  .append("\"" + vk_path + "\"")
-                  .append(" do-timestamp=true")
-                  .append(" resend-last=true")
-                  .append(" keepalive-time=" + QString::number(1000 / sliderFrames->value()));
-    stringList << "videoconvert";
-    stringList << "videorate";
-    stringList << "queue max-size-buffers=0 max-size-time=2000000000 max-size-bytes=0";
-    if (ui->radioButtonScreencastArea->isChecked()){stringList << get_Area_Videocrop();}
-    stringList << "video/x-raw, framerate=" + QString::number(sliderFrames->value()) + "/1";
-
-    /*
-    // StringList zum erzeugen von einer sehr großen Datei
-    QStringList stringList;
-    stringList << "videotestsrc num-buffers=10000";  // Generiert 100.000 Frames (simuliert riesige Datei)
-    stringList << "video/x-raw,width=3840,height=2360,framerate=60/1"; // 4K Auflösung @ 60 FPS 3840 × 2160 Pixel
-    stringList << "videoconvert";
-    stringList << "videorate";
-    stringList << "queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600";
-    if ( ui->radioButtonScreencastArea->isChecked() ) { stringList << get_Area_Videocrop(); }
-*/
-
-    QString value;
-    QStringList list;
-    list << "openh264enc" ;
-    list << "qp-min=" + QString::number( sliderOpenh264->value() );
-    list << "qp-max=" + QString::number( sliderOpenh264->value() );
-    list << "usage-type=camera"; // We need camera not screen. With screen and a fast sequence of images the video jerks.
-    list << "complexity=low";
-    list << "multi-thread=" + QString::number( 0 );
-    list << "slice-mode=auto"; // Number of slices equal to number of threads
-    value = list.join( " " );
-    value.append( " ! h264parse" );
-    stringList << value;
-
-    // Only if one or more audiodevice is selected
-    if ( ( VK_getSelectedAudioDevice().count() > 0 ) and ( ui->comboBoxAudioCodec->count() > 0 ) ) {
-        stringList << "queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600";
-        stringList << "mux.";
-    }
-
-    // Pipeline for one selected audiodevice
-    if ( ( VK_getSelectedAudioDevice().count() == 1 ) and ( ui->comboBoxAudioCodec->count() > 0 ) )
-    {
-        stringList << "pipewiresrc target-object=" + VK_getSelectedAudioDevice().at(0).section(":::", 0, 0);
-        stringList << "audioconvert";
-        stringList << "audiorate";
-        stringList << "audio/x-raw, channels=2";
-        stringList << "queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600";
-        stringList << ui->comboBoxAudioCodec->currentData().toString();
-        stringList << "queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600";
-        stringList << "mux.";
-    }
-
-    // Pipeline for more as one audiodevice
-    if ( ( VK_getSelectedAudioDevice().count() > 1 ) and ( ui->comboBoxAudioCodec->count() > 0 ) )
-    {
-        if ( ui->checkBoxSeparatedAudioTracks->isChecked() == false ) {
-            for ( int x = 0; x < VK_getSelectedAudioDevice().count(); x++ )
-            {
-                stringList << "pipewiresrc target-object=" + VK_getSelectedAudioDevice().at(x).section(":::", 0, 0);
-                stringList << "audioconvert";
-                stringList << "audioresample";
-                stringList << "queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600";
-                stringList << "mix.";
-            }
-            stringList << "audiomixer name=mix";
-            stringList << "audioconvert";
-            stringList << "audiorate";
-            stringList << "audio/x-raw, channels=2";
-            stringList << "queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600";
-            stringList << ui->comboBoxAudioCodec->currentData().toString();
-            stringList << "queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600";
-            stringList << "mux.";
-        } else {
-            for ( int x = 0; x < VK_getSelectedAudioDevice().count(); x++ ) {
-                stringList << "pipewiresrc target-object=" + VK_getSelectedAudioDevice().at(x).section(":::", 0, 0);
-                stringList << "audio/x-raw,channels=2";
-                stringList << "audioconvert";
-                stringList << "audioresample";
-                stringList << "queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600";
-                stringList << ui->comboBoxAudioCodec->currentData().toString();
-                stringList << "mux.";
-            }
-        }
-    }
-
-    if ((ui->comboBoxFormat->currentText() == "mkv") or (ui->comboBoxFormat->currentText() == "gif")){
-        stringList << "matroskamux name=mux writing-app=" + global::name + "_" + QString( global::version ).replace( " ", "_" );
-    }
-    if (ui->comboBoxFormat->currentText() == "mp4"){
-        stringList << "mp4mux name=mux fragment-duration=2000";
-    }
-
-    stringList.removeAll( "" );
-
-    QString newVideoFilename;
-    if ((ui->comboBoxFormat->currentText() == "mkv") or (ui->comboBoxFormat->currentText() == "mp4")){
-        newVideoFilename = global::name +
-                "-" +
-                QDateTime::currentDateTime().toString( "yyyy-MM-dd_hh-mm-ss" ) +
-                "." +
-                ui->comboBoxFormat->currentText();
-        stringList << "filesink location=\"" + ui->lineEditVideoPath->text() + "/" + newVideoFilename + "\"";
-    }
-
-    if (ui->comboBoxFormat->currentText() == "gif"){
-        newVideoFilename = global::name +
-                "-" +
-                QDateTime::currentDateTime().toString( "yyyy-MM-dd_hh-mm-ss" ) +
-                ".mkv";
-        stringList << "filesink location=\"" + ui->lineEditVideoPath->text() + "/" + newVideoFilename + "\"";
-    }
-
-    newConvertVideoFileName = ui->lineEditVideoPath->text() + "/" + newVideoFilename;
-
-    QString VK_Pipeline = stringList.join( " ! " );
-    VK_Pipeline = VK_Pipeline.replace( "mix. !", "mix." );
-    VK_Pipeline = VK_Pipeline.replace( "mux. !", "mux." );
-
-    qDebug().noquote() << global::nameOutput << "Free disk space at the beginning of the recording:" << ui->labelFreeSize->text() << "MB";
-    qDebug();
-    qDebug().noquote() << global::nameOutput << "Separated audio tracks:" << ui->checkBoxSeparatedAudioTracks->isChecked();
-    qDebug();
-    qDebug().noquote() << global::nameOutput << "Start record with:" << VK_Pipeline;
-    qDebug();
-    qDebug().noquote() << Pipeline_structured_output( VK_Pipeline );
-
-    QByteArray byteArray = VK_Pipeline.toUtf8();
-    const gchar *line = byteArray.constData();
-    GError *error = nullptr;
-    pipeline = gst_parse_launch( line, &error );
-
-    GstBus *bus = gst_pipeline_get_bus(GST_PIPELINE(pipeline));
-    gst_bus_set_sync_handler(bus, (GstBusSyncHandler)call_bus_message, this, nullptr);
-    gst_object_unref(bus);
-
-    // Start playing
-    GstStateChangeReturn ret = gst_element_set_state(pipeline, GST_STATE_PLAYING);
-    switch (ret){
-        case GST_STATE_CHANGE_FAILURE:{
-                qDebug().noquote() << global::nameOutput
-                                   << "Start was clicked"
-                                   << "GST_STATE_CHANGE_FAILURE. Unable to set the pipeline to the playing state."
-                                   << "Returncode ="
-                                   << ret; // 0
-                gst_object_unref(pipeline);
-                return;
-            }
-        case GST_STATE_CHANGE_SUCCESS:{
-                qDebug().noquote() << global::nameOutput
-                                   << "Start was clicked"
-                                   << "GST_STATE_CHANGE_SUCCESS. The state was changed synchronously!"
-                                   << "Returncode ="
-                                   << ret; // 1
-                break;
-            }
-        case GST_STATE_CHANGE_ASYNC:{
-                // Hier wartet man oft mit gst_element_get_state() auf den Erfolg
-                qDebug().noquote() << global::nameOutput
-                                   << "Start was clicked"
-                                   << "GST_STATE_CHANGE_ASYNC. info: State transition is proceeding asynchronously (prerolling)..."
-                                   << "Returncode ="
-                                   << ret; // 2
-                break;
-            }
-        case GST_STATE_CHANGE_NO_PREROLL:{
-                qDebug().noquote() << global::nameOutput
-                                   << "Start was clicked"
-                                   << "GST_STATE_CHANGE_NO_PREROLL"
-                                   << "Returncode ="
-                                   << ret; // 3
-                break;
-            }
-    }
-
-    emit signal_beginRecordTime( QTime::currentTime().toString( "hh:mm:ss" ) );
-    emit signal_newVideoFilename( newVideoFilename );
-}
-
-void QvkMainWindow_wl::slot_stop()
-{
-    // wait for EOS
-    bool a = gst_element_send_event( pipeline, gst_event_new_eos() );
-    Q_UNUSED(a);
-
-    GstClockTime timeout = 5 * GST_SECOND;
-    GstMessage *msg = gst_bus_timed_pop_filtered( GST_ELEMENT_BUS (pipeline), timeout, GST_MESSAGE_EOS );
-    Q_UNUSED(msg);
-
-    GstStateChangeReturn ret ;
-    Q_UNUSED(ret);
-    ret = gst_element_set_state( pipeline, GST_STATE_PAUSED );
-    Q_UNUSED(ret);
-    ret = gst_element_set_state( pipeline, GST_STATE_READY );
-    Q_UNUSED(ret);
-    ret = gst_element_set_state( pipeline, GST_STATE_NULL );
-    Q_UNUSED(ret);
-    gst_object_unref( pipeline );
-    qDebug().noquote() << global::nameOutput << "Stop record";
-    qDebug().noquote() << global::nameOutput << "Free disk space at the end of the recording:" << ui->labelFreeSize->text() << "MB";
-
-    if ( ui->radioButtonScreencastArea->isChecked() ) {
-        vkRegionChoise_wl->set_recordMode( false );
-        vkRegionChoise_wl->repaint();
-        vkRegionChoise_wl->setMask( vkRegionChoise_wl->pixmap.mask() );
-    }
-
-    if ( ui->checkBoxMinimizedWhenRecordingStarts->isChecked() == true ) {
-        qDebug().noquote() << global::nameOutput << "[Screencast]" << "Minimized this window is checked";
-        hide();
-        show();
-    }
-}
-
-
 void QvkMainWindow_wl::slot_portal_dialog_aborted()
 {
-    ui->pushButtonStart->setEnabled( true );
-    ui->pushButtonStop->setEnabled( false );
+    ui->pushButtonStart_wl->setEnabled( true );
+    ui->pushButtonStop_wl->setEnabled( false );
     ui->radioButtonScreencastFullscreen->setEnabled( true );
     ui->radioButtonScreencastWindow->setEnabled( true );
     ui->radioButtonScreencastArea->setEnabled( true );
@@ -2000,71 +1500,3 @@ void QvkMainWindow_wl::slot_log_folder()
     }
 }
 
-
-void QvkMainWindow_wl::slot_Pause()
-{
-    if ( ui->pushButtonStart->isEnabled() == false ) {
-        qDebug().noquote() << global::nameOutput << "Pause was clicked";
-        GstStateChangeReturn ret = gst_element_set_state( pipeline, GST_STATE_PAUSED );
-        if ( ret == GST_STATE_CHANGE_FAILURE )   { qDebug().noquote() << global::nameOutput << "Pause was clicked" << "GST_STATE_CHANGE_FAILURE" << "Returncode =" << ret;   } // 0
-        if ( ret == GST_STATE_CHANGE_SUCCESS )   { qDebug().noquote() << global::nameOutput << "Pause was clicked" << "GST_STATE_CHANGE_SUCCESS" << "Returncode =" << ret;   } // 1
-        if ( ret == GST_STATE_CHANGE_ASYNC )     { qDebug().noquote() << global::nameOutput << "Pause was clicked" << "GST_STATE_CHANGE_ASYNC" << "Returncode =" << ret;   }   // 2
-        if ( ret == GST_STATE_CHANGE_NO_PREROLL ){ qDebug().noquote() << global::nameOutput << "Pause was clicked" << "GST_STATE_CHANGE_NO_PREROLL" << "Returncode =" << ret; }// 3
-
-        /* wait until it's up and running or failed */
-        if (gst_element_get_state (pipeline, nullptr, nullptr, -1) == GST_STATE_CHANGE_FAILURE) {
-            g_error ("Failed to go into PAUSED state");
-        }
-    }
-}
-
-/*
-void QvkMainWindow_wl::slot_Continue()
-{
-    if ( ( ui->pushButtonStart->isEnabled() == false ) and ( ui->pushButtonContinue->isEnabled() == true ) ) {
-        GstStateChangeReturn ret = gst_element_set_state( pipeline, GST_STATE_PLAYING );
-        if ( ret == GST_STATE_CHANGE_FAILURE )   { qDebug().noquote() << global::nameOutput << "Continue was clicked" << "GST_STATE_CHANGE_FAILURE" << "Returncode =" << ret;   } // 0
-        if ( ret == GST_STATE_CHANGE_SUCCESS )   { qDebug().noquote() << global::nameOutput << "Continue was clicked" << "GST_STATE_CHANGE_SUCCESS" << "Returncode =" << ret;   } // 1
-        if ( ret == GST_STATE_CHANGE_ASYNC )     { qDebug().noquote() << global::nameOutput << "Continue was clicked" << "GST_STATE_CHANGE_ASYNC" << "Returncode =" << ret;   }   // 2
-        if ( ret == GST_STATE_CHANGE_NO_PREROLL ){ qDebug().noquote() << global::nameOutput << "Continue was clicked" << "GST_STATE_CHANGE_NO_PREROLL" << "Returncode =" << ret; }// 3
-
-        // wait until it's up and running or failed
-        if (gst_element_get_state (pipeline, nullptr, nullptr, -1) == GST_STATE_CHANGE_FAILURE) {
-            g_error ("Failed to go into PLAYING state");
-        } else {
-            qDebug().noquote() << global::nameOutput << "Continue was clicked";
-        }
-    }
-}
-*/
-
-void QvkMainWindow_wl::slot_Continue()
-{
-    if ( ( ui->pushButtonStart->isEnabled() == false ) and ( ui->pushButtonContinue->isEnabled() == true ) ) {
-
-        // 1. ZUERST prüfen, ob der Pointer überhaupt noch gültig ist
-        if ( pipeline == nullptr || !GST_IS_ELEMENT(pipeline) ) {
-            qDebug().noquote() << global::nameOutput << "Continue aborted: pipeline is null or invalid";
-            return;
-        }
-
-        // 2. Prüfen, in welchem Zustand die Pipeline aktuell ist (ohne zu blockieren: Timeout = 0)
-        GstState current_state = GST_STATE_NULL;
-        gst_element_get_state( pipeline, &current_state, nullptr, 0 );
-        if ( current_state < GST_STATE_PAUSED ) {
-            qDebug().noquote() << global::nameOutput << "Continue aborted: pipeline is no longer active (State:" << gst_element_state_get_name(current_state) << ")";
-            return;
-        }
-
-        // 3. Jetzt erst den Zustand auf PLAYING setzen
-        GstStateChangeReturn ret = gst_element_set_state( pipeline, GST_STATE_PLAYING );
-        qDebug().noquote() << global::nameOutput << "Continue was clicked, Returncode =" << ret;
-
-        // 4. Mit Timeout (z. B. 2 Sekunden = 2 * GST_SECOND) statt -1 warten, damit die GUI nicht einfriert
-        if ( gst_element_get_state( pipeline, nullptr, nullptr, 2 * GST_SECOND ) == GST_STATE_CHANGE_FAILURE ) {
-            qWarning().noquote() << global::nameOutput << "Failed to go into PLAYING state";
-        } else {
-            qDebug().noquote() << global::nameOutput << "Continue succeeded";
-        }
-    }
-}

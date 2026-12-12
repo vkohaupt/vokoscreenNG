@@ -75,11 +75,11 @@ void QvkSystray_wl::init()
     exitAction->setIcon( QIcon( ":pictures/systray/exit.png" ) );
     exitAction->setData( "Exit" );
 
-    connect(ui->pushButtonStart, &QPushButton::clicked, this, [=](){startAction->setDisabled(true);});
-    connect(ui->pushButtonStart, &QPushButton::clicked, this, [=](){stopAction->setDisabled(true);});
-    connect(ui->pushButtonStart, &QPushButton::clicked, this, [=](){pauseAction->setDisabled(true);});
-    connect(ui->pushButtonStart, &QPushButton::clicked, this, [=](){continueAction->setDisabled(true);});
-    connect(ui->pushButtonStart, &QPushButton::clicked, this, [=](){slot_setSystrayIcon();});
+    connect(ui->pushButtonStart_wl, &QPushButton::clicked, this, [=](){startAction->setDisabled(true);});
+    connect(ui->pushButtonStart_wl, &QPushButton::clicked, this, [=](){stopAction->setDisabled(true);});
+    connect(ui->pushButtonStart_wl, &QPushButton::clicked, this, [=](){pauseAction->setDisabled(true);});
+    connect(ui->pushButtonStart_wl, &QPushButton::clicked, this, [=](){continueAction->setDisabled(true);});
+    connect(ui->pushButtonStart_wl, &QPushButton::clicked, this, [=](){slot_setSystrayIcon();});
 
     connect(this, &QvkSystray_wl::signal_gstPipelineFinished, this, [=](){startAction->setEnabled(true);});
     connect(this, &QvkSystray_wl::signal_gstPipelineFinished, this, [=](){stopAction->setDisabled(true);});
@@ -87,22 +87,22 @@ void QvkSystray_wl::init()
     connect(this, &QvkSystray_wl::signal_gstPipelineFinished, this, [=](){continueAction->setDisabled(true);});
     connect(this, &QvkSystray_wl::signal_gstPipelineFinished, this, [=](){slot_setSystrayIcon();});
 
-    connect(ui->pushButtonPause, &QPushButton::clicked, this, [=](){startAction->setDisabled(true);});
-    connect(ui->pushButtonPause, &QPushButton::clicked, this, [=](){stopAction->setDisabled(true);});
-    connect(ui->pushButtonPause, &QPushButton::clicked, this, [=](){pauseAction->setDisabled(true);});
-    connect(ui->pushButtonPause, &QPushButton::clicked, this, [=](){continueAction->setEnabled(true);});
-    connect(ui->pushButtonPause, &QPushButton::clicked, this, [=](){slot_setPauseIcon();});
+    connect(ui->pushButtonPause_wl, &QPushButton::clicked, this, [=](){startAction->setDisabled(true);});
+    connect(ui->pushButtonPause_wl, &QPushButton::clicked, this, [=](){stopAction->setDisabled(true);});
+    connect(ui->pushButtonPause_wl, &QPushButton::clicked, this, [=](){pauseAction->setDisabled(true);});
+    connect(ui->pushButtonPause_wl, &QPushButton::clicked, this, [=](){continueAction->setEnabled(true);});
+    connect(ui->pushButtonPause_wl, &QPushButton::clicked, this, [=](){slot_setPauseIcon();});
 
-    connect(ui->pushButtonContinue, &QPushButton::clicked, this, [=](){startAction->setDisabled(true);});
-    connect(ui->pushButtonContinue, &QPushButton::clicked, this, [=](){stopAction->setEnabled(true);});
-    connect(ui->pushButtonContinue, &QPushButton::clicked, this, [=](){pauseAction->setEnabled(true);});
-    connect(ui->pushButtonContinue, &QPushButton::clicked, this, [=](){continueAction->setDisabled(true);});
-    connect(ui->pushButtonContinue, &QPushButton::clicked, this, [=](){slot_setRecordIcon();});
+    connect(ui->pushButtonContinue_wl, &QPushButton::clicked, this, [=](){startAction->setDisabled(true);});
+    connect(ui->pushButtonContinue_wl, &QPushButton::clicked, this, [=](){stopAction->setEnabled(true);});
+    connect(ui->pushButtonContinue_wl, &QPushButton::clicked, this, [=](){pauseAction->setEnabled(true);});
+    connect(ui->pushButtonContinue_wl, &QPushButton::clicked, this, [=](){continueAction->setDisabled(true);});
+    connect(ui->pushButtonContinue_wl, &QPushButton::clicked, this, [=](){slot_setRecordIcon();});
 
-    connect(startAction,    &QAction::triggered, this, [=](){ui->pushButtonStart->click();});
-    connect(stopAction,     &QAction::triggered, this, [=](){ui->pushButtonStop->click();});
-    connect(pauseAction,    &QAction::triggered, this, [=](){ui->pushButtonPause->click();});
-    connect(continueAction, &QAction::triggered, this, [=](){ui->pushButtonContinue->click();});
+    connect(startAction,    &QAction::triggered, this, [=](){ui->pushButtonStart_wl->click();});
+    connect(stopAction,     &QAction::triggered, this, [=](){ui->pushButtonStop_wl->click();});
+    connect(pauseAction,    &QAction::triggered, this, [=](){ui->pushButtonPause_wl->click();});
+    connect(continueAction, &QAction::triggered, this, [=](){ui->pushButtonContinue_wl->click();});
 
     connect(snapshotAction, &QAction::triggered, this, [=](){ui->pushButtonSnapshot->click();});
     connect(exitAction,     &QAction::triggered, this, [=](){slot_hide();});

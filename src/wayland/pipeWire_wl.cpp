@@ -73,6 +73,10 @@ bool PipeWire_wl::startStream(const Data &m_data)
     stringList << "queue max-size-buffers=0 max-size-time=2000000000 max-size-bytes=0";
     stringList << QString("video/x-raw, framerate=%1/1").arg(m_data.framerate);
 
+    if (m_data.areaRecord == true){ // Bereichsaufnahme ist ausgewählt
+        stringList << m_data.areaValues;
+    }
+
     QStringList encList;
     encList << "openh264enc name=enc"
             << "rate-control=off" // Wichtig: Deaktiviert das Bitraten-Limit, damit qp-min/qp-max greifen

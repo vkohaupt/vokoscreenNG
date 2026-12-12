@@ -18,6 +18,8 @@ struct Data {
     QString qpMinMax;
     QString audioEncoder;
     QStringList audioDevices; // Enhält nur die selected audio devices
+    bool areaRecord = false;
+    QString areaValues;
 };
 
 class PipeWire_wl : public QObject {

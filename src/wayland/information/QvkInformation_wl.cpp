@@ -52,9 +52,9 @@ QvkInformation_wl::QvkInformation_wl( Ui_formMainWindow_wl *ui_mainwindow )
     timerRecord->setTimerType(Qt::PreciseTimer);
     timerRecord->setInterval(1000);
     connect(timerRecord,            &QTimer::timeout,      this, [=](){slot_displayRecordTime();});
-    connect(ui->pushButtonStop,     &QPushButton::clicked, this, [=](){timerRecord->stop();});
-    connect(ui->pushButtonPause,    &QPushButton::clicked, this, [=](){timerRecord->stop();});
-    connect(ui->pushButtonContinue, &QPushButton::clicked, this, [=](){timerRecord->start();});
+    connect(ui->pushButtonStop_wl,     &QPushButton::clicked, this, [=](){timerRecord->stop();});
+    connect(ui->pushButtonPause_wl,    &QPushButton::clicked, this, [=](){timerRecord->stop();});
+    connect(ui->pushButtonContinue_wl, &QPushButton::clicked, this, [=](){timerRecord->start();});
 
     // Audiocodec,
     connect(ui->comboBoxAudioCodec,

@@ -60,12 +60,9 @@ private:
     QTranslator qtTranslator;
     QvkRegionChoise_wl *vkRegionChoise_wl;
     QvkLogController_wl *vkLogController_wl;
-    GstElement *pipeline = nullptr;
     QStringList videoFormatsList;
     QFileSystemWatcher *videoFileSystemWatcher;
     QvkContainerController_wl *vkContainerController_wl;
-    QStringList VK_getSelectedAudioDevice();
-    QString Pipeline_structured_output( QString pipeline );
     QvkRegionMargins_wl *vkRegionMargins_wl;
     QvkInformation_wl *vkInformation;
     QvkLicenses *vkLicenses;
@@ -111,19 +108,13 @@ public slots:
 
 
 private slots:
-    void slot_pre_portal_start();
-    void slot_portal_start();
+//    void slot_pre_portal_start();
     void slot_portal_dialog_aborted();
-    void slot_pre_start( QString vk_fd, QString vk_path );
-    void slot_start_gst( QString vk_fd, QString vk_path );
-    void slot_stop();
     void slot_newVideoPath();
     void slot_videoFileSystemWatcherSetNewPath();
     void slot_log_folder();
     void slot_log_refresh();
     void slot_folder();
-    void slot_Pause();
-    void slot_Continue();
 
     // Snapshot
     void slot_snapshotHideBeforeRecording();
