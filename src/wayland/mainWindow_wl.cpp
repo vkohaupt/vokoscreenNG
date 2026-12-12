@@ -221,7 +221,6 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
         pipeWire_wl->m_data.areaRecord = areaRecord;
         pipeWire_wl->m_data.areaValues = areaValues;
 
-
         if ( ui->checkBoxMinimizedWhenRecordingStarts->isChecked() == true ) {
             qDebug().noquote() << global::nameOutput << "[Screencast]" << "Minimized window is checked";
             showMinimized();
@@ -1036,8 +1035,6 @@ void QvkMainWindow_wl::set_Connects()
     connect(ui->toolButtonFramesReset,         &QToolButton::clicked, this, [=](){sliderFrames->setValue(25);});
     connect(ui->toolButtonOpenh264Reset,       &QToolButton::clicked, this, [=](){sliderOpenh264->setValue(23);});
 
-    connect(ui->pushButtonSnapshot, &QPushButton::clicked, vkRegionMargins_wl, [=](){vkRegionMargins_wl->whatWasClicked = "pushButtonSnapshot";});
-    connect(ui->pushButtonSnapshot, &QPushButton::clicked, this,               [=](){whatWasClicked = "pushButtonSnapshot";});
     connect(ui->pushButtonSnapshot, &QPushButton::clicked, this,               [=](){slot_snapshotHideBeforeRecording();});
     connect(ui->pushButtonSnapshotOpenFolder, &QPushButton::clicked, this,     [=](){slot_path_to_snapshot_folder();});
 
@@ -1201,27 +1198,6 @@ void QvkMainWindow_wl::supportedImageFormats()
 //
 //------------------------------------------------
 
-/*
-void QvkMainWindow_wl::slot_pre_portal_start()
-{
-    qDebug().noquote() << global::nameOutput << "[QvkMainWindow_wl] slot_pre_portal_start()";
-
-    if ( ui->radioButtonScreencastArea->isChecked() ) {
-        vkRegionMargins_wl->setVisible(true);
-        vkRegionMargins_wl->slot_singleShot(true);
-    }
-
-    if ( ui->radioButtonScreencastWindow->isChecked() ) {
-        slot_portal_start();
-    }
-
-    if ( ui->radioButtonScreencastFullscreen->isChecked() ) {
-        slot_portal_start();
-    }
-}
-*/
-
-
 QString QvkMainWindow_wl::get_Area_Videocrop()
 {
     QString videocrop = "";
@@ -1235,10 +1211,6 @@ QString QvkMainWindow_wl::get_Area_Videocrop()
     divRight  = vkRegionMargins_wl->get_right();
     divBottom = vkRegionMargins_wl->get_bottom();
     divLeft   = vkRegionMargins_wl->get_left();
-
-
-    qDebug() << "**********" << divTop << divRight << divBottom << divLeft;
-
 
     QString top    = QString::number( vkRegionChoise_wl->get_YRecordArea() + divTop );
     QString right  = QString::number( vkRegionChoise_wl->get_width_from_window() - ( vkRegionChoise_wl->get_XRecordArea() + vkRegionChoise_wl->get_WidthRecordArea() - divRight ) );
@@ -1506,4 +1478,3 @@ void QvkMainWindow_wl::slot_log_folder()
         msgBox.exec();
     }
 }
-

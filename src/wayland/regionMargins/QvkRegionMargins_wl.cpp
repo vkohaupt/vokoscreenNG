@@ -1,6 +1,6 @@
 /* vokoscreenNG - A desktop recorder
  * Copyright (C) 2017-2025 Volker Kohaupt
- * 
+ *
  * Author:
  *      Volker Kohaupt <vkohaupt@volkoh.de>
  *
@@ -128,19 +128,19 @@ void QvkRegionMargins_wl::slot_singleShot( bool bo )
 
 void QvkRegionMargins_wl::slot_snapshot()
 {
-        QDBusConnection bus = QDBusConnection::sessionBus();
-        QDBusInterface *i = new QDBusInterface("org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop", "org.freedesktop.portal.Screenshot", bus, nullptr);
+    QDBusConnection bus = QDBusConnection::sessionBus();
+    QDBusInterface *i = new QDBusInterface("org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop", "org.freedesktop.portal.Screenshot", bus, nullptr);
 
-        QVariantMap options;
-        options["interactive"] = false;
-        QDBusReply<QDBusObjectPath> reply = i->call( "Screenshot", "", options );
+    QVariantMap options;
+    options["interactive"] = false;
+    QDBusReply<QDBusObjectPath> reply = i->call( "Screenshot", "", options );
 
-        if( reply.isValid() ) {
-            bus.connect( "", reply.value().path(), "org.freedesktop.portal.Request", "Response", this, SLOT( slot_margins_response_snapshot(uint,QVariantMap) ) );
-            qDebug().noquote() << global::nameOutput << "[QvkRegionMargins_wl] slot_snapshot()" << reply.value().path();
-        } else {
-            qDebug().noquote() << global::nameOutput << "[QvkRegionMargins_wl] slot_snapshot() Something is wrong: " << reply.error();
-        }
+    if( reply.isValid() ) {
+        bus.connect( "", reply.value().path(), "org.freedesktop.portal.Request", "Response", this, SLOT( slot_margins_response_snapshot(uint,QVariantMap) ) );
+        qDebug().noquote() << global::nameOutput << "[QvkRegionMargins_wl] slot_snapshot()" << reply.value().path();
+    } else {
+        qDebug().noquote() << global::nameOutput << "[QvkRegionMargins_wl] slot_snapshot() Something is wrong: " << reply.error();
+    }
 }
 
 
@@ -152,57 +152,55 @@ void QvkRegionMargins_wl::slot_margins_response_snapshot( uint responseCode, QVa
         QString filePath_org = fileInfo.absoluteFilePath();
 
         if ( filePath_org > "" ) {
-            //if ( whatWasClicked == "pushButtonStart" ) {
-                /*
+            /*
             * Hinweis für alle Ränder
             * Die Pixel werden von der Mitte zum Rand hin ausgwertet.
             */
-                QImage image = QImage( filePath_org );
-                for( int i = image.height()/2; i > 0; i-- ) {
-                    QColor pixelColor = image.pixelColor( image.width()/2, i );
-                    if ( pixelColor == color ) {
-                        top = i + 1 - lineWidth;
-                        qDebug().noquote() << global::nameOutput << "[QvkRegionMargins_wl] Top margin:" << top;
-                        break;
-                    }
+            QImage image = QImage( filePath_org );
+            for( int i = image.height()/2; i > 0; i-- ) {
+                QColor pixelColor = image.pixelColor( image.width()/2, i );
+                if ( pixelColor == color ) {
+                    top = i + 1 - lineWidth;
+                    qDebug().noquote() << global::nameOutput << "[QvkRegionMargins_wl] Top margin:" << top;
+                    break;
                 }
+            }
 
-                for( int i = image.width()/2; i < image.width(); i++ ) {
-                    QColor pixelColor = image.pixelColor( i, image.height()/2 );
-                    if ( pixelColor == color ) {
-                        right = image.width() - i - lineWidth;
-                        qDebug().noquote() << global::nameOutput << "[QvkRegionMargins_wl] Right margin:" << right;
-                        break;
-                    }
+            for( int i = image.width()/2; i < image.width(); i++ ) {
+                QColor pixelColor = image.pixelColor( i, image.height()/2 );
+                if ( pixelColor == color ) {
+                    right = image.width() - i - lineWidth;
+                    qDebug().noquote() << global::nameOutput << "[QvkRegionMargins_wl] Right margin:" << right;
+                    break;
                 }
+            }
 
-                for( int i = image.height()/2; i < image.height(); i++ ) {
-                    QColor pixelColor = image.pixelColor( image.width()/2, i );
-                    if ( pixelColor == color ) {
-                        bottom = image.height() - i - lineWidth;
-                        qDebug().noquote() << global::nameOutput << "[QvkRegionMargins_wl] Bottom margin:" << bottom;
-                        break;
-                    }
+            for( int i = image.height()/2; i < image.height(); i++ ) {
+                QColor pixelColor = image.pixelColor( image.width()/2, i );
+                if ( pixelColor == color ) {
+                    bottom = image.height() - i - lineWidth;
+                    qDebug().noquote() << global::nameOutput << "[QvkRegionMargins_wl] Bottom margin:" << bottom;
+                    break;
                 }
+            }
 
-                for( int i = image.width()/2; i > 0; i-- ) {
-                    QColor pixelColor = image.pixelColor( i, image.height()/2 );
-                    if ( pixelColor == color ) {
-                        left = i + 1 - lineWidth;
-                        qDebug().noquote() << global::nameOutput << "[QvkRegionMargins_wl] Left margin:" << left;
-                        break;
-                    }
+            for( int i = image.width()/2; i > 0; i-- ) {
+                QColor pixelColor = image.pixelColor( i, image.height()/2 );
+                if ( pixelColor == color ) {
+                    left = i + 1 - lineWidth;
+                    qDebug().noquote() << global::nameOutput << "[QvkRegionMargins_wl] Left margin:" << left;
+                    break;
                 }
+            }
 
-                QFile file( filePath_org );
-                file.remove();
+            QFile file( filePath_org );
+            file.remove();
 
-                qDebug().noquote() << global::nameOutput << "[QvkRegionMargins_wl] slot_margins_response_snapshot()" << size();
+            qDebug().noquote() << global::nameOutput << "[QvkRegionMargins_wl] slot_margins_response_snapshot()" << size();
 
-                setVisible( false );
+            setVisible( false );
 
-                emit signal_regionMargins();
-            //}
+            emit signal_regionMargins();
         }
     } else {
         setVisible( false );
