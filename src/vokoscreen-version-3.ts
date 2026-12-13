@@ -306,6 +306,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Do not record mouse cursor</source>
         <translation type="unfinished"></translation>
     </message>
@@ -499,10 +503,6 @@
     </message>
     <message>
         <source>Fullscreen</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Donate</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

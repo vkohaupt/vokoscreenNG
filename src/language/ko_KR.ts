@@ -571,6 +571,10 @@
         <translation>포맷</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Available</source>
         <translation>사용가능</translation>
     </message>
@@ -661,10 +665,6 @@
     <message>
         <source>Play</source>
         <translation>재생</translation>
-    </message>
-    <message>
-        <source>Donate</source>
-        <translation>후원하기</translation>
     </message>
 </context>
 <context>

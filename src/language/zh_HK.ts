@@ -571,6 +571,10 @@
         <translation>格式</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Available</source>
         <translation>可用</translation>
     </message>
@@ -661,10 +665,6 @@
     <message>
         <source>Play</source>
         <translation>播放</translation>
-    </message>
-    <message>
-        <source>Donate</source>
-        <translation>捐款支持</translation>
     </message>
 </context>
 <context>

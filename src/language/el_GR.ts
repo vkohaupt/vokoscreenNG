@@ -571,6 +571,10 @@
         <translation>Τύπος αρχείου</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Available</source>
         <translation>Διαθέσιμο</translation>
     </message>
@@ -661,10 +665,6 @@
     <message>
         <source>Play</source>
         <translation>Αναπαραγωγή</translation>
-    </message>
-    <message>
-        <source>Donate</source>
-        <translation>Δωρεά</translation>
     </message>
 </context>
 <context>

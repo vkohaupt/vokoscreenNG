@@ -571,6 +571,10 @@
         <translation>Formatas</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation>Paremti projektą</translation>
+    </message>
+    <message>
         <source>Available</source>
         <translation>Prieinama</translation>
     </message>
@@ -661,10 +665,6 @@
     <message>
         <source>Play</source>
         <translation>Groti</translation>
-    </message>
-    <message>
-        <source>Donate</source>
-        <translation>Paaukoti</translation>
     </message>
 </context>
 <context>

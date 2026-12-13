@@ -571,6 +571,10 @@
         <translation>Formaat</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation>Project ondersteunen</translation>
+    </message>
+    <message>
         <source>Available</source>
         <translation>Beschikbaar</translation>
     </message>
@@ -661,10 +665,6 @@
     <message>
         <source>Play</source>
         <translation>Afspelen</translation>
-    </message>
-    <message>
-        <source>Donate</source>
-        <translation>Doneren</translation>
     </message>
 </context>
 <context>

@@ -571,6 +571,10 @@
         <translation>Format</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Available</source>
         <translation>Tersedia</translation>
     </message>
@@ -661,10 +665,6 @@
     <message>
         <source>Play</source>
         <translation>Putar</translation>
-    </message>
-    <message>
-        <source>Donate</source>
-        <translation>Donasi</translation>
     </message>
 </context>
 <context>

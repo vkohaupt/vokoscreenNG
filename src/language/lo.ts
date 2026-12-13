@@ -571,6 +571,10 @@
         <translation>ຮູບແບບ</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Available</source>
         <translation>ໃຊ້ງານໄດ້</translation>
     </message>
@@ -661,10 +665,6 @@
     <message>
         <source>Play</source>
         <translation>ຫຼິ້ນ</translation>
-    </message>
-    <message>
-        <source>Donate</source>
-        <translation>ບໍລິຈາກ</translation>
     </message>
 </context>
 <context>

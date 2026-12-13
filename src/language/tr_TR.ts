@@ -571,6 +571,10 @@
         <translation>Biçim</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Available</source>
         <translation>Mevcut</translation>
     </message>
@@ -661,10 +665,6 @@
     <message>
         <source>Play</source>
         <translation>Oynat</translation>
-    </message>
-    <message>
-        <source>Donate</source>
-        <translation>Bağış</translation>
     </message>
 </context>
 <context>

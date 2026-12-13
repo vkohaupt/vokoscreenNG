@@ -571,6 +571,10 @@
         <translation>Formát</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Available</source>
         <translation>Je k dispozícii</translation>
     </message>
@@ -661,10 +665,6 @@
     <message>
         <source>Play</source>
         <translation>Prehrať</translation>
-    </message>
-    <message>
-        <source>Donate</source>
-        <translation>Podporiť</translation>
     </message>
 </context>
 <context>

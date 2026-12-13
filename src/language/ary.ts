@@ -571,6 +571,10 @@
         <translation>صيغة</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Available</source>
         <translation>متوفر</translation>
     </message>
@@ -661,10 +665,6 @@
     <message>
         <source>Play</source>
         <translation>بدا</translation>
-    </message>
-    <message>
-        <source>Donate</source>
-        <translation>تبرع</translation>
     </message>
 </context>
 <context>

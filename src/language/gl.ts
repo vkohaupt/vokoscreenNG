@@ -571,6 +571,10 @@
         <translation>Formato</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Available</source>
         <translation>Dispoñible</translation>
     </message>
@@ -661,10 +665,6 @@
     <message>
         <source>Play</source>
         <translation>Visualizar</translation>
-    </message>
-    <message>
-        <source>Donate</source>
-        <translation>Doar</translation>
     </message>
 </context>
 <context>

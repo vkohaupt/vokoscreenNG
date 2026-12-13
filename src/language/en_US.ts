@@ -3,24 +3,21 @@
     <name>QvkAudioPipewireSingle</name>
     <message>
         <source>Select one or more devices</source>
-        <translation>Select one or more devices 
-</translation>
+        <translation>Select one or more devices</translation>
     </message>
 </context>
 <context>
     <name>QvkAudioPipewireSingle_wl</name>
     <message>
         <source>Select one or more devices</source>
-        <translation>Select one or more devices 
-</translation>
+        <translation>Select one or more devices</translation>
     </message>
 </context>
 <context>
     <name>QvkAudioWindowsSingle</name>
     <message>
         <source>Select one or more devices</source>
-        <translation>Select one or more devices 
-</translation>
+        <translation>Select one or more devices</translation>
     </message>
 </context>
 <context>
@@ -574,6 +571,10 @@
         <translation>Format</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation>Support the project</translation>
+    </message>
+    <message>
         <source>Available</source>
         <translation>Available</translation>
     </message>
@@ -664,10 +665,6 @@
     <message>
         <source>Play</source>
         <translation>Play</translation>
-    </message>
-    <message>
-        <source>Donate</source>
-        <translation>Donate</translation>
     </message>
 </context>
 <context>

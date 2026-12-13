@@ -571,6 +571,10 @@
         <translation>Формат</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Available</source>
         <translation>Доступно</translation>
     </message>
@@ -661,10 +665,6 @@
     <message>
         <source>Play</source>
         <translation>Почни</translation>
-    </message>
-    <message>
-        <source>Donate</source>
-        <translation>Донирај</translation>
     </message>
 </context>
 <context>

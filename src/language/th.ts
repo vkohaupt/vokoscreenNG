@@ -571,6 +571,10 @@
         <translation>รูปแบบ</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Available</source>
         <translation>ว่าง</translation>
     </message>
@@ -661,10 +665,6 @@
     <message>
         <source>Play</source>
         <translation>เล่น</translation>
-    </message>
-    <message>
-        <source>Donate</source>
-        <translation>บริจาค</translation>
     </message>
 </context>
 <context>

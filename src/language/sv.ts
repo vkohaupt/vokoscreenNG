@@ -571,6 +571,10 @@
         <translation>Format</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation>Stöd projektet</translation>
+    </message>
+    <message>
         <source>Available</source>
         <translation>Tillgänglig</translation>
     </message>
@@ -661,10 +665,6 @@
     <message>
         <source>Play</source>
         <translation>Spela upp</translation>
-    </message>
-    <message>
-        <source>Donate</source>
-        <translation>Donera</translation>
     </message>
 </context>
 <context>

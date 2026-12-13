@@ -571,6 +571,10 @@
         <translation>Tallennusmuoto</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Available</source>
         <translation>Käytettävissä</translation>
     </message>
@@ -661,10 +665,6 @@
     <message>
         <source>Play</source>
         <translation>Toista</translation>
-    </message>
-    <message>
-        <source>Donate</source>
-        <translation>Lahjoita</translation>
     </message>
 </context>
 <context>

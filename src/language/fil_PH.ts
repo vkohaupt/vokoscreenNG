@@ -571,6 +571,10 @@
         <translation>Anyo</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Available</source>
         <translation>Handa</translation>
     </message>
@@ -661,10 +665,6 @@
     <message>
         <source>Play</source>
         <translation>Simulan</translation>
-    </message>
-    <message>
-        <source>Donate</source>
-        <translation>Magkaloob ng donasyon</translation>
     </message>
 </context>
 <context>

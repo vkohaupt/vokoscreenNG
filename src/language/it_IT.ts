@@ -571,6 +571,10 @@
         <translation>Formato video</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Available</source>
         <translation>Disponibile</translation>
     </message>
@@ -661,10 +665,6 @@
     <message>
         <source>Play</source>
         <translation>Riproduci</translation>
-    </message>
-    <message>
-        <source>Donate</source>
-        <translation>Fai una donazione</translation>
     </message>
 </context>
 <context>

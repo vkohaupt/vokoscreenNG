@@ -573,6 +573,10 @@ El límite de espacio en disco se ha alcanzado.</translation>
         <translation>Formato</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Available</source>
         <translation>Disponible</translation>
     </message>
@@ -663,10 +667,6 @@ El límite de espacio en disco se ha alcanzado.</translation>
     <message>
         <source>Play</source>
         <translation>Reproducir</translation>
-    </message>
-    <message>
-        <source>Donate</source>
-        <translation>Donar</translation>
     </message>
 </context>
 <context>

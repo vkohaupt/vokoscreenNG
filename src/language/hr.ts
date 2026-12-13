@@ -576,6 +576,10 @@
         <translation>Format</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Available</source>
         <translation>Dostupno</translation>
     </message>
@@ -666,10 +670,6 @@
     <message>
         <source>Play</source>
         <translation>Pokreni</translation>
-    </message>
-    <message>
-        <source>Donate</source>
-        <translation>Donirajte</translation>
     </message>
 </context>
 <context>

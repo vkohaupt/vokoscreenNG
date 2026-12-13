@@ -571,6 +571,10 @@
         <translation>Formatua</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Available</source>
         <translation>Eskuragarria</translation>
     </message>
@@ -661,10 +665,6 @@
     <message>
         <source>Play</source>
         <translation>Erreproduzitu</translation>
-    </message>
-    <message>
-        <source>Donate</source>
-        <translation>Eman dirua</translation>
     </message>
 </context>
 <context>

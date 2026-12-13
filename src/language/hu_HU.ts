@@ -571,6 +571,10 @@
         <translation>Formátum</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Available</source>
         <translation>Elérhető</translation>
     </message>
@@ -661,10 +665,6 @@
     <message>
         <source>Play</source>
         <translation>Lejátszás</translation>
-    </message>
-    <message>
-        <source>Donate</source>
-        <translation>Adományozás</translation>
     </message>
 </context>
 <context>
