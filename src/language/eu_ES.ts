@@ -572,7 +572,7 @@
     </message>
     <message>
         <source>Support the project</source>
-        <translation type="unfinished"/>
+        <translation>Lagundu proiektuari</translation>
     </message>
     <message>
         <source>Available</source>
