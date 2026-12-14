@@ -304,6 +304,10 @@
         <translation>Lydkodek</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation>Støtt prosjektet</translation>
+    </message>
+    <message>
         <source>Do not record mouse cursor</source>
         <translation>Ikkje spel inn musepeikaren</translation>
     </message>
@@ -499,10 +503,6 @@
         <source>Fullscreen</source>
         <translation>Fullskjerm</translation>
     </message>
-    <message>
-        <source>Donate</source>
-        <translation>Donasjon</translation>
-    </message>
 </context>
 <context>
     <name>formMainWindow_wl</name>
@@ -572,7 +572,7 @@
     </message>
     <message>
         <source>Support the project</source>
-        <translation type="unfinished"/>
+        <translation>Støtt prosjektet</translation>
     </message>
     <message>
         <source>Available</source>

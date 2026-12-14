@@ -304,6 +304,10 @@
         <translation>Авдіокодек</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation>Підтримати проєкт</translation>
+    </message>
+    <message>
         <source>Do not record mouse cursor</source>
         <translation>Не записувати вказівник миші</translation>
     </message>
@@ -499,10 +503,6 @@
         <source>Fullscreen</source>
         <translation>Увесь екран</translation>
     </message>
-    <message>
-        <source>Donate</source>
-        <translation>Зробити внесок</translation>
-    </message>
 </context>
 <context>
     <name>formMainWindow_wl</name>
@@ -572,7 +572,7 @@
     </message>
     <message>
         <source>Support the project</source>
-        <translation type="unfinished"/>
+        <translation>Підтримати проєкт</translation>
     </message>
     <message>
         <source>Available</source>

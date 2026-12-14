@@ -304,6 +304,10 @@
         <translation>음성 코덱</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation>프로젝트 후원하기</translation>
+    </message>
+    <message>
         <source>Do not record mouse cursor</source>
         <translation>마우스 커서 녹화하지 않기</translation>
     </message>
@@ -499,10 +503,6 @@
         <source>Fullscreen</source>
         <translation>전체화면</translation>
     </message>
-    <message>
-        <source>Donate</source>
-        <translation>후원하기</translation>
-    </message>
 </context>
 <context>
     <name>formMainWindow_wl</name>
@@ -572,7 +572,7 @@
     </message>
     <message>
         <source>Support the project</source>
-        <translation type="unfinished"/>
+        <translation>프로젝트 후원하기</translation>
     </message>
     <message>
         <source>Available</source>

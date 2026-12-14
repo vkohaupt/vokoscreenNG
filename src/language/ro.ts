@@ -304,6 +304,10 @@
         <translation>Codec audio</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation>Susține proiectul</translation>
+    </message>
+    <message>
         <source>Do not record mouse cursor</source>
         <translation>Nu înregistra cursorul de maus</translation>
     </message>
@@ -499,10 +503,6 @@
         <source>Fullscreen</source>
         <translation>Pe tot ecranul</translation>
     </message>
-    <message>
-        <source>Donate</source>
-        <translation>Donează</translation>
-    </message>
 </context>
 <context>
     <name>formMainWindow_wl</name>
@@ -572,7 +572,7 @@
     </message>
     <message>
         <source>Support the project</source>
-        <translation type="unfinished"/>
+        <translation>Susține proiectul</translation>
     </message>
     <message>
         <source>Available</source>

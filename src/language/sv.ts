@@ -304,6 +304,10 @@
         <translation>Ljudkodek</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation>Stöd projektet</translation>
+    </message>
+    <message>
         <source>Do not record mouse cursor</source>
         <translation>Spela inte in muspekaren</translation>
     </message>
@@ -498,10 +502,6 @@
     <message>
         <source>Fullscreen</source>
         <translation>Helskärm</translation>
-    </message>
-    <message>
-        <source>Donate</source>
-        <translation>Donera</translation>
     </message>
 </context>
 <context>

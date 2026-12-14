@@ -304,6 +304,10 @@
         <translation>Аудиокодек</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation>Жобаны қолдау</translation>
+    </message>
+    <message>
         <source>Do not record mouse cursor</source>
         <translation>Тінтуір курсорын жазбаңыз</translation>
     </message>
@@ -499,10 +503,6 @@
         <source>Fullscreen</source>
         <translation>Толық экран</translation>
     </message>
-    <message>
-        <source>Donate</source>
-        <translation>Садақа беру</translation>
-    </message>
 </context>
 <context>
     <name>formMainWindow_wl</name>
@@ -572,7 +572,7 @@
     </message>
     <message>
         <source>Support the project</source>
-        <translation type="unfinished"/>
+        <translation>Kazakh (Kazakhstan) (kk_KZ)</translation>
     </message>
     <message>
         <source>Available</source>

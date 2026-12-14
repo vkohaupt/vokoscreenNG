@@ -304,6 +304,10 @@
         <translation>ຕົວເຂົ້າລະຫັດສຽງ (Audiocodec)</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation>ສະໜັບສະໜູນໂຄງການ</translation>
+    </message>
+    <message>
         <source>Do not record mouse cursor</source>
         <translation>ບໍ່ບັນທຶກເຄີເຊີເມົ້າສ໌</translation>
     </message>
@@ -345,7 +349,7 @@
     </message>
     <message>
         <source>Show in systray</source>
-        <translation>ສະແດງໃນຖາດລະບົບ (systray)</translation>
+        <translation>ສະແດງໃນຖາດລະບົບ</translation>
     </message>
     <message>
         <source>Second wait before recording</source>
@@ -499,10 +503,6 @@
         <source>Fullscreen</source>
         <translation>ເຕັມຈໍ</translation>
     </message>
-    <message>
-        <source>Donate</source>
-        <translation>ບໍລິຈາກ</translation>
-    </message>
 </context>
 <context>
     <name>formMainWindow_wl</name>
@@ -572,7 +572,7 @@
     </message>
     <message>
         <source>Support the project</source>
-        <translation type="unfinished"/>
+        <translation>ສະໜັບສະໜູນໂຄງການ</translation>
     </message>
     <message>
         <source>Available</source>

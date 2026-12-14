@@ -304,6 +304,10 @@
         <translation>Ses çözücü</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation>Projeyi destekle</translation>
+    </message>
+    <message>
         <source>Do not record mouse cursor</source>
         <translation>Fare imlecini kaydetme</translation>
     </message>
@@ -499,10 +503,6 @@
         <source>Fullscreen</source>
         <translation>Tam Ekran</translation>
     </message>
-    <message>
-        <source>Donate</source>
-        <translation>Bağış</translation>
-    </message>
 </context>
 <context>
     <name>formMainWindow_wl</name>
@@ -572,7 +572,7 @@
     </message>
     <message>
         <source>Support the project</source>
-        <translation type="unfinished"/>
+        <translation>Projeyi destekle</translation>
     </message>
     <message>
         <source>Available</source>

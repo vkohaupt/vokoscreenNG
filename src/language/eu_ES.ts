@@ -304,6 +304,10 @@
         <translation>Audio-kodeka</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation>Lagundu proiektuari</translation>
+    </message>
+    <message>
         <source>Do not record mouse cursor</source>
         <translation>Ez grabatu saguaren erakuslea</translation>
     </message>
@@ -498,10 +502,6 @@
     <message>
         <source>Fullscreen</source>
         <translation>Pantaila osoa</translation>
-    </message>
-    <message>
-        <source>Donate</source>
-        <translation>Eman dirua</translation>
     </message>
 </context>
 <context>

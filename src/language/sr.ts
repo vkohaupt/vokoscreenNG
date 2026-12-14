@@ -304,6 +304,10 @@
         <translation>Аудио кодек</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation>Подржи пројекат</translation>
+    </message>
+    <message>
         <source>Do not record mouse cursor</source>
         <translation>Немој снимати стрелицу</translation>
     </message>
@@ -499,10 +503,6 @@
         <source>Fullscreen</source>
         <translation>Пун екран</translation>
     </message>
-    <message>
-        <source>Donate</source>
-        <translation>Донирај</translation>
-    </message>
 </context>
 <context>
     <name>formMainWindow_wl</name>
@@ -572,7 +572,7 @@
     </message>
     <message>
         <source>Support the project</source>
-        <translation type="unfinished"/>
+        <translation>Подржи пројекат</translation>
     </message>
     <message>
         <source>Available</source>

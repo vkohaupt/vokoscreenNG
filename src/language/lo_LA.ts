@@ -304,6 +304,10 @@
         <translation>ຕົວເຂົ້າລະຫັດສຽງ</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation>ສະໜັບສະໜູນໂຄງການ</translation>
+    </message>
+    <message>
         <source>Do not record mouse cursor</source>
         <translation>ບໍ່ບັນທຶກເຄີເຊີຂອງເມົ້າສ໌</translation>
     </message>
@@ -499,10 +503,6 @@
         <source>Fullscreen</source>
         <translation>ເຕັມຈໍ</translation>
     </message>
-    <message>
-        <source>Donate</source>
-        <translation>ບໍລິຈາກ</translation>
-    </message>
 </context>
 <context>
     <name>formMainWindow_wl</name>
@@ -572,7 +572,7 @@
     </message>
     <message>
         <source>Support the project</source>
-        <translation type="unfinished"/>
+        <translation>ສະໜັບສະໜູນໂຄງການ</translation>
     </message>
     <message>
         <source>Available</source>

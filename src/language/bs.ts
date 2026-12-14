@@ -304,6 +304,10 @@
         <translation>Audio kodek</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation>Podržite projekat</translation>
+    </message>
+    <message>
         <source>Do not record mouse cursor</source>
         <translation>Ne snimaj pokazivač miša</translation>
     </message>
@@ -499,10 +503,6 @@
         <source>Fullscreen</source>
         <translation>Cijeli ekran</translation>
     </message>
-    <message>
-        <source>Donate</source>
-        <translation>Donirajte</translation>
-    </message>
 </context>
 <context>
     <name>formMainWindow_wl</name>
@@ -572,7 +572,7 @@
     </message>
     <message>
         <source>Support the project</source>
-        <translation type="unfinished"/>
+        <translation>Podržite projekat</translation>
     </message>
     <message>
         <source>Available</source>

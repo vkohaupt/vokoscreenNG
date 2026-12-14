@@ -304,6 +304,10 @@
         <translation>Audio Codec</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation>Support the project</translation>
+    </message>
+    <message>
         <source>Do not record mouse cursor</source>
         <translation>Hide Mouse Cursor</translation>
     </message>
@@ -498,10 +502,6 @@
     <message>
         <source>Fullscreen</source>
         <translation>Fullscreen</translation>
-    </message>
-    <message>
-        <source>Donate</source>
-        <translation>Donate</translation>
     </message>
 </context>
 <context>

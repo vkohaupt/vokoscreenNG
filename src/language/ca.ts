@@ -304,6 +304,10 @@
         <translation>Còdec de l&apos;àudio</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation>Dona suport al projecte</translation>
+    </message>
+    <message>
         <source>Do not record mouse cursor</source>
         <translation>No enregistris el cursor del ratolí</translation>
     </message>
@@ -499,10 +503,6 @@
         <source>Fullscreen</source>
         <translation>Pantalla completa</translation>
     </message>
-    <message>
-        <source>Donate</source>
-        <translation>Feu una donació</translation>
-    </message>
 </context>
 <context>
     <name>formMainWindow_wl</name>
@@ -572,7 +572,7 @@
     </message>
     <message>
         <source>Support the project</source>
-        <translation type="unfinished"/>
+        <translation>Dona suport al projecte</translation>
     </message>
     <message>
         <source>Available</source>

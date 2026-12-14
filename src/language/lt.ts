@@ -304,6 +304,10 @@
         <translation>Garso kodekas</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation>Paremti projektą</translation>
+    </message>
+    <message>
         <source>Do not record mouse cursor</source>
         <translation>Neįrašinėti pelės žymeklio</translation>
     </message>
@@ -498,10 +502,6 @@
     <message>
         <source>Fullscreen</source>
         <translation>Visas ekranas</translation>
-    </message>
-    <message>
-        <source>Donate</source>
-        <translation>Paaukoti</translation>
     </message>
 </context>
 <context>

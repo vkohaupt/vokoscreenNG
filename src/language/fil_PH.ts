@@ -304,6 +304,10 @@
         <translation>Audio codec</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation>Suportahan ang proyekto</translation>
+    </message>
+    <message>
         <source>Do not record mouse cursor</source>
         <translation>Huwag itala ang turok ng mouse</translation>
     </message>
@@ -499,10 +503,6 @@
         <source>Fullscreen</source>
         <translation>Buong tabing</translation>
     </message>
-    <message>
-        <source>Donate</source>
-        <translation>Magkaloob ng donasyon</translation>
-    </message>
 </context>
 <context>
     <name>formMainWindow_wl</name>
@@ -572,7 +572,7 @@
     </message>
     <message>
         <source>Support the project</source>
-        <translation type="unfinished"/>
+        <translation>Suportahan ang proyekto</translation>
     </message>
     <message>
         <source>Available</source>

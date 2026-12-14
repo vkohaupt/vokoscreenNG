@@ -304,6 +304,10 @@
         <translation>Audiocodec</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation>Unterstütze das Projekt</translation>
+    </message>
+    <message>
         <source>Do not record mouse cursor</source>
         <translation>Mauszeiger nicht aufnehmen</translation>
     </message>
@@ -498,10 +502,6 @@
     <message>
         <source>Fullscreen</source>
         <translation>Vollbild</translation>
-    </message>
-    <message>
-        <source>Donate</source>
-        <translation>Spenden</translation>
     </message>
 </context>
 <context>

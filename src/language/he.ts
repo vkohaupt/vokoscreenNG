@@ -304,6 +304,10 @@
         <translation>מפענח שמע</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation>תמכו בפרויקט</translation>
+    </message>
+    <message>
         <source>Do not record mouse cursor</source>
         <translation>לא להקליט את סמן העכבר</translation>
     </message>
@@ -499,10 +503,6 @@
         <source>Fullscreen</source>
         <translation>מסך מלא</translation>
     </message>
-    <message>
-        <source>Donate</source>
-        <translation>תרומה</translation>
-    </message>
 </context>
 <context>
     <name>formMainWindow_wl</name>
@@ -572,7 +572,7 @@
     </message>
     <message>
         <source>Support the project</source>
-        <translation type="unfinished"/>
+        <translation>תמכו בפרויקט</translation>
     </message>
     <message>
         <source>Available</source>

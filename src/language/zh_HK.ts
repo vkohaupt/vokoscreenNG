@@ -304,6 +304,10 @@
         <translation>音訊編碼</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation>支持此項目</translation>
+    </message>
+    <message>
         <source>Do not record mouse cursor</source>
         <translation>不錄製鼠標</translation>
     </message>
@@ -499,10 +503,6 @@
         <source>Fullscreen</source>
         <translation>全屏模式</translation>
     </message>
-    <message>
-        <source>Donate</source>
-        <translation>捐款支持</translation>
-    </message>
 </context>
 <context>
     <name>formMainWindow_wl</name>
@@ -572,7 +572,7 @@
     </message>
     <message>
         <source>Support the project</source>
-        <translation type="unfinished"/>
+        <translation>支持此項目</translation>
     </message>
     <message>
         <source>Available</source>

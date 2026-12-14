@@ -304,6 +304,10 @@
         <translation>Hangkodek</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation>Támogasd a projektet</translation>
+    </message>
+    <message>
         <source>Do not record mouse cursor</source>
         <translation>Ne rögzítse az egérkurzort</translation>
     </message>
@@ -499,10 +503,6 @@
         <source>Fullscreen</source>
         <translation>Teljes képernyő</translation>
     </message>
-    <message>
-        <source>Donate</source>
-        <translation>Adományozás</translation>
-    </message>
 </context>
 <context>
     <name>formMainWindow_wl</name>
@@ -572,7 +572,7 @@
     </message>
     <message>
         <source>Support the project</source>
-        <translation type="unfinished"/>
+        <translation>Támogasd a projektet</translation>
     </message>
     <message>
         <source>Available</source>

@@ -304,6 +304,10 @@
         <translation>Κωδικοποιητής ήχου</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation>Υποστηρίξτε το έργο</translation>
+    </message>
+    <message>
         <source>Do not record mouse cursor</source>
         <translation>Μην καταγράφεις τον κέρσορα</translation>
     </message>
@@ -499,10 +503,6 @@
         <source>Fullscreen</source>
         <translation>Πλήρης οθόνη</translation>
     </message>
-    <message>
-        <source>Donate</source>
-        <translation>Δωρεά</translation>
-    </message>
 </context>
 <context>
     <name>formMainWindow_wl</name>
@@ -572,7 +572,7 @@
     </message>
     <message>
         <source>Support the project</source>
-        <translation type="unfinished"/>
+        <translation>Υποστηρίξτε το έργο</translation>
     </message>
     <message>
         <source>Available</source>

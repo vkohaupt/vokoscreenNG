@@ -304,6 +304,10 @@
         <translation>音声コーデック</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation>プロジェクトを支援する</translation>
+    </message>
+    <message>
         <source>Do not record mouse cursor</source>
         <translation>マウスカーソルを録画しない</translation>
     </message>
@@ -499,10 +503,6 @@
         <source>Fullscreen</source>
         <translation>全画面</translation>
     </message>
-    <message>
-        <source>Donate</source>
-        <translation>寄付</translation>
-    </message>
 </context>
 <context>
     <name>formMainWindow_wl</name>
@@ -572,7 +572,7 @@
     </message>
     <message>
         <source>Support the project</source>
-        <translation type="unfinished"/>
+        <translation>プロジェクトを支援する</translation>
     </message>
     <message>
         <source>Available</source>

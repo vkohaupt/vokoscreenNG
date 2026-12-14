@@ -304,6 +304,10 @@
         <translation>ตัวแปลงสัญญาณเสียง</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation>สนับสนุนโครงการ</translation>
+    </message>
+    <message>
         <source>Do not record mouse cursor</source>
         <translation>ไม่ต้องบันทึกเคอร์เซอร์เมาส์</translation>
     </message>
@@ -499,10 +503,6 @@
         <source>Fullscreen</source>
         <translation>เต็มจอ</translation>
     </message>
-    <message>
-        <source>Donate</source>
-        <translation>บริจาค</translation>
-    </message>
 </context>
 <context>
     <name>formMainWindow_wl</name>
@@ -572,7 +572,7 @@
     </message>
     <message>
         <source>Support the project</source>
-        <translation type="unfinished"/>
+        <translation>สนับสนุนโครงการ</translation>
     </message>
     <message>
         <source>Available</source>

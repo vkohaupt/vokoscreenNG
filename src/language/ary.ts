@@ -304,6 +304,10 @@
         <translation>مشفر الصوت</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation>دعم المشروع</translation>
+    </message>
+    <message>
         <source>Do not record mouse cursor</source>
         <translation>ماتسجلش المؤشر ديال الماوس</translation>
     </message>
@@ -499,10 +503,6 @@
         <source>Fullscreen</source>
         <translation>شاشة كاملة</translation>
     </message>
-    <message>
-        <source>Donate</source>
-        <translation>تبرع</translation>
-    </message>
 </context>
 <context>
     <name>formMainWindow_wl</name>
@@ -572,7 +572,7 @@
     </message>
     <message>
         <source>Support the project</source>
-        <translation type="unfinished"/>
+        <translation>دعم المشروع</translation>
     </message>
     <message>
         <source>Available</source>

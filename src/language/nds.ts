@@ -304,6 +304,10 @@
         <translation>Gedrüüs-Codec</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation>Dat Projekt ünnerstütten</translation>
+    </message>
+    <message>
         <source>Do not record mouse cursor</source>
         <translation>Muuswieser nich mit upteken</translation>
     </message>
@@ -499,10 +503,6 @@
         <source>Fullscreen</source>
         <translation>Heler Billschirm</translation>
     </message>
-    <message>
-        <source>Donate</source>
-        <translation>Spenden</translation>
-    </message>
 </context>
 <context>
     <name>formMainWindow_wl</name>
@@ -572,7 +572,7 @@
     </message>
     <message>
         <source>Support the project</source>
-        <translation type="unfinished"/>
+        <translation>Dat Projekt ünnerstütten</translation>
     </message>
     <message>
         <source>Available</source>

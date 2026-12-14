@@ -304,6 +304,10 @@
         <translation>Zvokovni kodek</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation>Podpri projekt</translation>
+    </message>
+    <message>
         <source>Do not record mouse cursor</source>
         <translation>Ne snemaj kazalke miške</translation>
     </message>
@@ -499,10 +503,6 @@
         <source>Fullscreen</source>
         <translation>Celozaslonski način</translation>
     </message>
-    <message>
-        <source>Donate</source>
-        <translation>Doniraj</translation>
-    </message>
 </context>
 <context>
     <name>formMainWindow_wl</name>
@@ -572,7 +572,7 @@
     </message>
     <message>
         <source>Support the project</source>
-        <translation type="unfinished"/>
+        <translation>Podpri projekt</translation>
     </message>
     <message>
         <source>Available</source>

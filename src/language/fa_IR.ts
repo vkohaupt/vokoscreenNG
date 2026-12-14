@@ -306,6 +306,10 @@
         <translation>کدک صدا</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation>حمایت از پروژه</translation>
+    </message>
+    <message>
         <source>Do not record mouse cursor</source>
         <translation>نشانگر موس را ضبط نکن</translation>
     </message>
@@ -501,10 +505,6 @@
         <source>Fullscreen</source>
         <translation>تمام صفحه</translation>
     </message>
-    <message>
-        <source>Donate</source>
-        <translation>حمایت</translation>
-    </message>
 </context>
 <context>
     <name>formMainWindow_wl</name>
@@ -574,7 +574,7 @@
     </message>
     <message>
         <source>Support the project</source>
-        <translation type="unfinished"/>
+        <translation>حمایت از پروژه</translation>
     </message>
     <message>
         <source>Available</source>

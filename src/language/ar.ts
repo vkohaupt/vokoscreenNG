@@ -304,6 +304,10 @@
         <translation>ترميز الصوت</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation>ادعم المشروع</translation>
+    </message>
+    <message>
         <source>Do not record mouse cursor</source>
         <translation>لا تسجل مؤشر الفأرة</translation>
     </message>
@@ -498,10 +502,6 @@
     <message>
         <source>Fullscreen</source>
         <translation>شاشة كاملة</translation>
-    </message>
-    <message>
-        <source>Donate</source>
-        <translation>تبرع</translation>
     </message>
 </context>
 <context>

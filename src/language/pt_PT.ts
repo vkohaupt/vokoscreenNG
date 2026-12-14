@@ -304,6 +304,10 @@
         <translation>Codificador de áudio</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation>Apoiar o projeto</translation>
+    </message>
+    <message>
         <source>Do not record mouse cursor</source>
         <translation>Não gravar o cursor do rato</translation>
     </message>
@@ -499,10 +503,6 @@
         <source>Fullscreen</source>
         <translation>Ecrã inteiro</translation>
     </message>
-    <message>
-        <source>Donate</source>
-        <translation>Faz uma doação</translation>
-    </message>
 </context>
 <context>
     <name>formMainWindow_wl</name>
@@ -572,7 +572,7 @@
     </message>
     <message>
         <source>Support the project</source>
-        <translation type="unfinished"/>
+        <translation>Apoiar o projeto</translation>
     </message>
     <message>
         <source>Available</source>
@@ -640,7 +640,7 @@
     </message>
     <message>
         <source>Pause</source>
-        <translation>Pausa</translation>
+        <translation>Pausar</translation>
     </message>
     <message>
         <source>Continue</source>

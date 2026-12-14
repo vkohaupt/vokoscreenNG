@@ -304,6 +304,10 @@
         <translation>AudioCodec</translation>
     </message>
     <message>
+        <source>Support the project</source>
+        <translation>Dukung proyek ini</translation>
+    </message>
+    <message>
         <source>Do not record mouse cursor</source>
         <translation>Jangan rekam kursor mouse</translation>
     </message>
@@ -499,10 +503,6 @@
         <source>Fullscreen</source>
         <translation>Layar penuh</translation>
     </message>
-    <message>
-        <source>Donate</source>
-        <translation>Donasi</translation>
-    </message>
 </context>
 <context>
     <name>formMainWindow_wl</name>
@@ -572,7 +572,7 @@
     </message>
     <message>
         <source>Support the project</source>
-        <translation type="unfinished"/>
+        <translation>Dukung proyek ini</translation>
     </message>
     <message>
         <source>Available</source>
