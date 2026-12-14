@@ -501,8 +501,8 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
         });
 
         // Wenn Stop geklickt wurde geht Signal an Systray
-        connect(this,
-                &QvkMainWindow_wl::signal_gst_pipeline_finished,
+        connect(pipeWire_wl,
+                &PipeWire_wl::signal_gst_eos,
                 vkSystray,
                 [=](){
             vkSystray->slot_gstPipelineFinished();

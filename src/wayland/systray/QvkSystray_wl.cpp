@@ -76,8 +76,8 @@ void QvkSystray_wl::init()
     exitAction->setData( "Exit" );
 
     connect(ui->pushButtonStart_wl, &QPushButton::clicked, this, [=](){startAction->setDisabled(true);});
-    connect(ui->pushButtonStart_wl, &QPushButton::clicked, this, [=](){stopAction->setDisabled(true);});
-    connect(ui->pushButtonStart_wl, &QPushButton::clicked, this, [=](){pauseAction->setDisabled(true);});
+    connect(ui->pushButtonStart_wl, &QPushButton::clicked, this, [=](){stopAction->setEnabled(true);});
+    connect(ui->pushButtonStart_wl, &QPushButton::clicked, this, [=](){pauseAction->setEnabled(true);});
     connect(ui->pushButtonStart_wl, &QPushButton::clicked, this, [=](){continueAction->setDisabled(true);});
     connect(ui->pushButtonStart_wl, &QPushButton::clicked, this, [=](){slot_setSystrayIcon();});
 
@@ -88,7 +88,7 @@ void QvkSystray_wl::init()
     connect(this, &QvkSystray_wl::signal_gstPipelineFinished, this, [=](){slot_setSystrayIcon();});
 
     connect(ui->pushButtonPause_wl, &QPushButton::clicked, this, [=](){startAction->setDisabled(true);});
-    connect(ui->pushButtonPause_wl, &QPushButton::clicked, this, [=](){stopAction->setDisabled(true);});
+    connect(ui->pushButtonPause_wl, &QPushButton::clicked, this, [=](){stopAction->setEnabled(true);});
     connect(ui->pushButtonPause_wl, &QPushButton::clicked, this, [=](){pauseAction->setDisabled(true);});
     connect(ui->pushButtonPause_wl, &QPushButton::clicked, this, [=](){continueAction->setEnabled(true);});
     connect(ui->pushButtonPause_wl, &QPushButton::clicked, this, [=](){slot_setPauseIcon();});
