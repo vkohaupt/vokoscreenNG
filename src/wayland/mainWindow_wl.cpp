@@ -1,5 +1,4 @@
 #include "mainWindow_wl.h"
-#include "pipeWire_wl.h"
 #include "QvkShowMessage_wl.h"
 #include "QvkConvert_mkv_gif_wl.h"
 #include "QvkAudioPipewireController_wl.h"
@@ -117,7 +116,7 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
 
     ui->pushButtonContinue_wl->setHidden(true);
     // ---------------------- Beginn GStreamer --------------------------
-    PipeWire_wl *pipeWire_wl = new PipeWire_wl(this);
+    pipeWire_wl = new PipeWire_wl(this);
     connect(ui->pushButtonStart_wl,
             &QPushButton::clicked,
             portal_wl,
@@ -151,8 +150,7 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
     connect(portal_wl,
             &Portal_wl::signal_portal_fd_path,
             pipeWire_wl,
-            [this,
-            pipeWire_wl](QString vk_fd, QString vk_path){
+            [this](QString vk_fd, QString vk_path){
         if (sliderScreencastCountDown->value() > 0){
             QvkCountdown_wl vkCountdown_wl;
             vkCountdown_wl.timer->start();
@@ -238,7 +236,7 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
     connect(ui->pushButtonStop_wl,
             &QPushButton::clicked,
             this,
-            [this, pipeWire_wl](){
+            [this](){
         pipeWire_wl->stopStream();
 
         // Gui wurde minimiert mit ein showMinimized und wird im folgendem wieder auf dem Bildschirm dargestellt.
@@ -272,15 +270,33 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
         ui->pushButtonStop_wl->click();
     });
 
+    // Status der Widgets ändern bei Start Aufnahme
     connect(pipeWire_wl,
             &PipeWire_wl::signal_gst_start,
             this,
             [this](){
-        ui->pushButtonStart_wl->setEnabled(false);
+        ui->pushButtonStart_wl->setDisabled(true);
         ui->pushButtonStop_wl->setEnabled(true);
         ui->pushButtonPause_wl->setEnabled(true);
+
+        ui->radioButtonScreencastFullscreen->setDisabled(true);
+        ui->radioButtonScreencastWindow->setDisabled(true);
+        ui->radioButtonScreencastArea->setDisabled(true);
+        ui->toolButtonScreencastAreaReset->setDisabled(true);
+        ui->scrollAreaAudioDevice->setDisabled(true);
+        ui->frameAudiocodec->setDisabled(true);
+        sliderFrames->setDisabled(true);
+        ui->toolButtonFramesReset->setDisabled(true);
+        ui->checkBoxMouseCursorOnOff->setDisabled(true);
+        ui->comboBoxFormat->setDisabled(true);
+        sliderOpenh264->setDisabled(true);
+        ui->toolButtonOpenh264Reset->setDisabled(true);
+        ui->checkBoxMagnifier->setDisabled(true);
+        sliderScreencastCountDown->setDisabled(true);
+
     });
 
+    // Status der Widgets ändern bei Stop
     connect(pipeWire_wl,
             &PipeWire_wl::signal_gst_eos,
             this,
@@ -291,6 +307,22 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
 
         ui->pushButtonPause_wl->setVisible(true);
         ui->pushButtonContinue_wl->setHidden(true);
+
+        ui->radioButtonScreencastFullscreen->setEnabled(true);
+        ui->radioButtonScreencastWindow->setEnabled(true);
+        ui->radioButtonScreencastArea->setEnabled(true);
+        ui->toolButtonScreencastAreaReset->setEnabled(true);
+        ui->scrollAreaAudioDevice->setEnabled(true);
+        ui->frameAudiocodec->setEnabled(true);
+        sliderFrames->setEnabled(true);
+        ui->toolButtonFramesReset->setEnabled(true);
+        ui->checkBoxMouseCursorOnOff->setEnabled(true);
+        ui->comboBoxFormat->setEnabled(true);
+        sliderOpenh264->setEnabled(true);
+        ui->toolButtonOpenh264Reset->setEnabled(true);
+        ui->checkBoxMagnifier->setEnabled(true);
+        sliderScreencastCountDown->setEnabled(true);
+
     });
 
     connect(ui->pushButtonPause_wl,
@@ -1002,15 +1034,6 @@ void QvkMainWindow_wl::set_CornerWidget()
 
 void QvkMainWindow_wl::set_Connects()
 {
-    //    connect(vkRegionMargins_wl,  &QvkRegionMargins_wl::signal_regionMargins, this, [=](){slot_portal_start();});
-
-    connect(this, &QvkMainWindow_wl::signal_gst_pipeline_finished, this, [=](){ui->radioButtonScreencastFullscreen->setEnabled(true);});
-    connect(this, &QvkMainWindow_wl::signal_gst_pipeline_finished, this, [=](){ui->radioButtonScreencastWindow->setEnabled(true);});
-    connect(this, &QvkMainWindow_wl::signal_gst_pipeline_finished, this, [=](){ui->radioButtonScreencastArea->setEnabled(true);});
-    connect(this, &QvkMainWindow_wl::signal_gst_pipeline_finished, this, [=](){ui->frameVideoPath->setEnabled(true);});
-    connect(this, &QvkMainWindow_wl::signal_gst_pipeline_finished, this, [=](){ui->frame_video->setEnabled(true);});
-    connect(this, &QvkMainWindow_wl::signal_gst_pipeline_finished, this, [=](){ui->frame_audio->setEnabled(true);});
-    connect(this, &QvkMainWindow_wl::signal_gst_pipeline_finished, this, [=](){ui->frame_3->setEnabled(true);});
     connect(this, &QvkMainWindow_wl::signal_gst_pipeline_finished, this, [=](){
         if (ui->radioButtonScreencastArea->isChecked() == true){
             ui->toolButtonScreencastAreaReset->setEnabled(true);
@@ -1249,7 +1272,7 @@ void QvkMainWindow_wl::slot_portal_dialog_aborted()
     }else{
         ui->frame_audio->setEnabled(true);
     }
-    ui->frame_3->setEnabled( true );
+    ui->frameAudiocodec->setEnabled( true );
     if ( ui->radioButtonScreencastArea->isChecked() == true ) {
         ui->toolButtonScreencastAreaReset->setEnabled( true );
     }

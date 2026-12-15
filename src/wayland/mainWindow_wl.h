@@ -6,6 +6,7 @@
 
 #include "ui_formMainWindow_wl.h"
 #include "portal_wl.h"
+#include "pipeWire_wl.h"
 #include "QvkSettings_wl.h"
 #include "QvkContainerController_wl.h"
 #include "QvkRegionChoise_wl.h"
@@ -104,6 +105,7 @@ private:
     QvkConvert_mkv_gif_wl *vkConvert_mkv_gif_wl;
     void checkVideoDirectory(QString path);
 
+    PipeWire_wl *pipeWire_wl = nullptr;
 
 public slots:
 
