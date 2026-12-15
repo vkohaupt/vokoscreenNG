@@ -255,7 +255,7 @@ GstBusSyncReply QvkConvert_mkv_gif_wl::call_bus_message_convert_gif(GstBus *bus,
                                                << "[Convert] [mkv to gif] File could not be deleted:"
                                                << muxerVideoFilename_MKV;
                         }
-                        emit self->signal_gst_pipeline_finished();
+                        emit self->signal_gst_convert_finished();
                     }
                 }
             }

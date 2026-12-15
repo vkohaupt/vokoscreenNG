@@ -101,7 +101,6 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
     });
 
     set_RegionChoice();
-    set_Connects();
     //    set_check_screencast_elements_available();
     vkContainerController_wl = new QvkContainerController_wl( ui );
     //    set_check_GIF_convert_elements_available();
@@ -115,8 +114,11 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
     });
 
     ui->pushButtonContinue_wl->setHidden(true);
-    // ---------------------- Beginn GStreamer --------------------------
     pipeWire_wl = new PipeWire_wl(this);
+
+    set_Connects();
+
+    // ---------------------- Beginn GStreamer --------------------------
     connect(ui->pushButtonStart_wl,
             &QPushButton::clicked,
             portal_wl,
@@ -419,7 +421,7 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
 
     vkConvert_mkv_gif_wl = new QvkConvert_mkv_gif_wl(ui);
     connect(vkConvert_mkv_gif_wl,
-            &QvkConvert_mkv_gif_wl::signal_gst_pipeline_finished,
+            &QvkConvert_mkv_gif_wl::signal_gst_convert_finished,
             this,
             [=](){
         this->signal_gst_pipeline_finished();
@@ -1101,14 +1103,22 @@ void QvkMainWindow_wl::set_Connects()
     connect(ui->pushButton_log_openfolder, &QPushButton::clicked, this, [=](){slot_log_folder();});
     connect(ui->pushButton_log_refresh,    &QPushButton::clicked, this, [=](){slot_log_refresh();});
 
-    connect(this, &QvkMainWindow_wl::signal_gst_eos, this, [=](){
+
+
+
+    connect(pipeWire_wl, &PipeWire_wl::signal_gst_eos, this, [this](){
         if ((ui->comboBoxFormat->currentText() == "mkv") or (ui->comboBoxFormat->currentText() == "mp4")){
             emit signal_gst_pipeline_finished();
         }
         if (ui->comboBoxFormat->currentText() == "gif"){
-            vkConvert_mkv_gif_wl->slot_convert_mkv_to_gif(newConvertVideoFileName);
+            QString filePath = pipeWire_wl->m_data.filename.replace(".gif", ".mkv");
+            filePath = filePath.replace("\"", "");
+            vkConvert_mkv_gif_wl->slot_convert_mkv_to_gif(filePath);
         }
     });
+
+
+
 
     connect(ui->pushButtonDonate, &QPushButton::clicked, this, [this](){
         QDesktopServices::openUrl(QUrl("https://linuxecke.volkoh.de/vokoscreen/vokoscreen-donate.html"));
