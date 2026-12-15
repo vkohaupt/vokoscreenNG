@@ -413,7 +413,7 @@ QvkMainWindow::QvkMainWindow(QWidget *parent) : QMainWindow(parent),
     connect( ui->pushButtonStop, SIGNAL( clicked(bool) ), this,                      SLOT( slot_Stop() ) );
     connect( ui->pushButtonStop, SIGNAL( clicked(bool) ), ui->comboBoxScreencastScreenArea, SLOT( setDisabled(bool) ) );
     connect( ui->pushButtonStop, SIGNAL( clicked(bool) ), ui->toolButtonScreencastAreaReset, SLOT( setDisabled(bool) ) );
-    connect( ui->pushButtonStop, &QPushButton::clicked, this, [=]() { lastButtonPressed = "start"; } );
+//    connect( ui->pushButtonStop, &QPushButton::clicked, this, [=]() { lastButtonPressed = "start"; } );
     connect( ui->pushButtonStop, &QPushButton::clicked, this, [=]() {
         if ( ui->radioButtonScreencastFullscreen->isChecked() == true ) {
             ui->comboBoxScreencastScreenArea->setDisabled( true );
@@ -444,10 +444,8 @@ QvkMainWindow::QvkMainWindow(QWidget *parent) : QMainWindow(parent),
     connect( ui->pushButtonPlay,   SIGNAL( clicked(bool) ), this,               SLOT( slot_Play() ) );
     connect( ui->pushButtonPlayer, SIGNAL( clicked(bool) ), vkPlayerController, SLOT( show() ) );
 
-    connect( ui->pushButtonScreencastOpenfolder, SIGNAL( clicked(bool) ), this, SLOT( slot_Folder() ) );
-
-    connect( ui->pushButtonScreencastSnapshot, &QPushButton::clicked, this, [=]() { lastButtonPressed = "snapshot"; } );
-
+    connect( ui->pushButtonScreencastOpenfolder, SIGNAL( clicked(bool) ), this, SLOT(slot_FolderScreencast()));
+    connect( ui->pushButtonSnapshotOpenfolder_2, SIGNAL( clicked(bool) ), this, SLOT(slot_FolderSnapshot()));
     connect( ui->pushButton_log_openfolder, SIGNAL( clicked(bool) ), this, SLOT( slot_logFolder() ) );
 
     connect(ui->pushButtonDonate, &QPushButton::clicked, this, [this](){
@@ -2390,16 +2388,26 @@ void QvkMainWindow::slot_Play()
 }
 
 
-void QvkMainWindow::slot_Folder()
+void QvkMainWindow::slot_FolderScreencast()
 {
-    QString path;
-    if ( lastButtonPressed == "start" ) {
-        path = ui->lineEditVideoPath->text();
-    }
+    QString path = ui->lineEditVideoPath->text();
 
-    if ( lastButtonPressed == "snapshot" ) {
-        path = ui->lineEditSnapshotImagePath->text();
+    if ( QDesktopServices::openUrl( QUrl( "file:///" + path, QUrl::TolerantMode ) ) == false ) {
+        QPixmap pixmap( ":/pictures/status/information.png" );
+        pixmap = pixmap.scaled( 64, 64, Qt::IgnoreAspectRatio, Qt::SmoothTransformation );
+
+        QMessageBox msgBox( this );
+        msgBox.setText( tr( "No filemanager found." ) + "\n" + tr( "Please install a filemanager." ) );
+        msgBox.setWindowTitle( global::name + " " + global::version );
+        msgBox.setIconPixmap( pixmap );
+        msgBox.exec();
     }
+}
+
+
+void QvkMainWindow::slot_FolderSnapshot()
+{
+    QString path = ui->lineEditSnapshotImagePath->text();
 
     if ( QDesktopServices::openUrl( QUrl( "file:///" + path, QUrl::TolerantMode ) ) == false ) {
         QPixmap pixmap( ":/pictures/status/information.png" );

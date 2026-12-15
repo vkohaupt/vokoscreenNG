@@ -152,7 +152,6 @@ private:
     bool cancel = false;
     bool is_videoFolderExists_and_haveWritePermission();
     QPalette appPalette;
-    QString lastButtonPressed = "start";
 
     bool openh264ProfileTest;
 
@@ -189,7 +188,8 @@ private slots:
     void slot_Pause();
     void slot_Continue();
     void slot_Play();
-    void slot_Folder();
+    void slot_FolderScreencast();
+    void slot_FolderSnapshot();
     void slot_logFolder();
     void slot_screenCountChanged( QString, QString );
     void slot_screenCountChangedArea( QString stringText, QString stringData );

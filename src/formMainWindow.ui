@@ -3154,19 +3154,6 @@ QPushButton:hover {
            </widget>
           </item>
           <item>
-           <spacer name="horizontalSpacer_7">
-            <property name="orientation">
-             <enum>Qt::Orientation::Horizontal</enum>
-            </property>
-            <property name="sizeHint" stdset="0">
-             <size>
-              <width>40</width>
-              <height>20</height>
-             </size>
-            </property>
-           </spacer>
-          </item>
-          <item>
            <widget class="QPushButton" name="pushButtonScreencastOpenfolder">
             <property name="font">
              <font>
@@ -3182,6 +3169,19 @@ QPushButton:hover {
            </widget>
           </item>
           <item>
+           <spacer name="horizontalSpacer_7">
+            <property name="orientation">
+             <enum>Qt::Orientation::Horizontal</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>40</width>
+              <height>20</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+          <item>
            <widget class="QPushButton" name="pushButtonScreencastSnapshot">
             <property name="font">
              <font>
@@ -3190,6 +3190,18 @@ QPushButton:hover {
             </property>
             <property name="text">
              <string>Snapshot</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="pushButtonSnapshotOpenfolder_2">
+            <property name="font">
+             <font>
+              <bold>true</bold>
+             </font>
+            </property>
+            <property name="text">
+             <string>Folder</string>
             </property>
            </widget>
           </item>
@@ -4189,14 +4201,17 @@ QPushButton:hover {
           <item>
            <layout class="QGridLayout" name="gridLayout_12">
             <item row="0" column="2">
-             <widget class="QPushButton" name="pushButtonSnapshotSnapshot">
+             <widget class="QPushButton" name="pushButtonSnapshotOpenfolder">
               <property name="font">
                <font>
                 <bold>true</bold>
                </font>
               </property>
+              <property name="toolTip">
+               <string>Open folder</string>
+              </property>
               <property name="text">
-               <string>Snapshot</string>
+               <string>Folder</string>
               </property>
              </widget>
             </item>
@@ -4214,17 +4229,14 @@ QPushButton:hover {
              </spacer>
             </item>
             <item row="0" column="1">
-             <widget class="QPushButton" name="pushButtonSnapshotOpenfolder">
+             <widget class="QPushButton" name="pushButtonSnapshotSnapshot">
               <property name="font">
                <font>
                 <bold>true</bold>
                </font>
               </property>
-              <property name="toolTip">
-               <string>Open folder</string>
-              </property>
               <property name="text">
-               <string>Folder</string>
+               <string>Snapshot</string>
               </property>
              </widget>
             </item>
@@ -6748,8 +6760,6 @@ QPushButton:hover {
   <tabstop>pushButtonStop</tabstop>
   <tabstop>pushButtonPause</tabstop>
   <tabstop>pushButtonContinue</tabstop>
-  <tabstop>pushButtonPlay</tabstop>
-  <tabstop>pushButtonScreencastOpenfolder</tabstop>
   <tabstop>help_screencast_execute</tabstop>
   <tabstop>help_screencast_videocodec</tabstop>
   <tabstop>checkBoxStartTime</tabstop>
