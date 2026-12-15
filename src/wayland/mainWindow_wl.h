@@ -100,7 +100,6 @@ private:
     QString requestPath;
     // Snapshot
 
-//    QString whatWasClicked;
     QString newConvertVideoFileName = "";
     QvkConvert_mkv_gif_wl *vkConvert_mkv_gif_wl;
     void checkVideoDirectory(QString path);
@@ -110,7 +109,6 @@ public slots:
 
 
 private slots:
-//    void slot_pre_portal_start();
     void slot_portal_dialog_aborted();
     void slot_newVideoPath();
     void slot_videoFileSystemWatcherSetNewPath();
