@@ -73,6 +73,7 @@ private:
     int left = 0;
     QColor color;
     int lineWidth = 30;
+    QString requestPath;
 
 };
 

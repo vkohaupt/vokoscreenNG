@@ -97,12 +97,14 @@ private:
 
     // Snapshot
     void supportedImageFormats();
+    QString requestPath;
     // Snapshot
 
-    QString whatWasClicked;
+//    QString whatWasClicked;
     QString newConvertVideoFileName = "";
     QvkConvert_mkv_gif_wl *vkConvert_mkv_gif_wl;
     void checkVideoDirectory(QString path);
+
 
 public slots:
 

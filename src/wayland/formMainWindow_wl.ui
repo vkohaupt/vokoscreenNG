@@ -201,7 +201,7 @@
          <enum>QTabWidget::TabPosition::West</enum>
         </property>
         <property name="currentIndex">
-         <number>0</number>
+         <number>2</number>
         </property>
         <widget class="QWidget" name="tab_sidebar_screeancast">
          <attribute name="title">
@@ -1465,8 +1465,8 @@ QPushButton:hover {
                     <rect>
                      <x>0</x>
                      <y>0</y>
-                     <width>512</width>
-                     <height>403</height>
+                     <width>24</width>
+                     <height>100</height>
                     </rect>
                    </property>
                    <layout class="QGridLayout" name="gridLayoutAvailable">
@@ -2949,18 +2949,6 @@ QPushButton:hover {
                  </spacer>
                 </item>
                 <item>
-                 <widget class="QPushButton" name="pushButtonSnapshotOpenFolder">
-                  <property name="font">
-                   <font>
-                    <bold>true</bold>
-                   </font>
-                  </property>
-                  <property name="text">
-                   <string>Folder</string>
-                  </property>
-                 </widget>
-                </item>
-                <item>
                  <widget class="QPushButton" name="pushButtonSnapshot">
                   <property name="font">
                    <font>
@@ -2969,6 +2957,18 @@ QPushButton:hover {
                   </property>
                   <property name="text">
                    <string>Snapshot</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="pushButtonSnapshotOpenFolder">
+                  <property name="font">
+                   <font>
+                    <bold>true</bold>
+                   </font>
+                  </property>
+                  <property name="text">
+                   <string>Folder</string>
                   </property>
                  </widget>
                 </item>

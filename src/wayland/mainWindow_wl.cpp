@@ -97,12 +97,15 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
     connect(this, &QvkMainWindow_wl::signal_beginRecordTime,  vkInformation, [=](QString beginTime){vkInformation->slot_beginRecordTime(beginTime);});
 
     vkRegionMargins_wl = new QvkRegionMargins_wl( ui );
+    connect(ui->radioButtonScreencastArea, &QRadioButton::clicked, vkRegionMargins_wl, [=](){
+        vkRegionMargins_wl->slot_singleShot(true);
+    });
 
     set_RegionChoice();
     set_Connects();
-//    set_check_screencast_elements_available();
+    //    set_check_screencast_elements_available();
     vkContainerController_wl = new QvkContainerController_wl( ui );
-//    set_check_GIF_convert_elements_available();
+    //    set_check_GIF_convert_elements_available();
     set_check_WEBM_convert_elements_available();
 
     QvkAudioPipewireController_wl *vkAudioPipewireController_wl = new QvkAudioPipewireController_wl(ui);
@@ -112,16 +115,8 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
         ui->checkBoxSeparatedAudioTracks->setCheckState( Qt::Unchecked);
     });
 
-
-
-
     ui->pushButtonContinue_wl->setHidden(true);
     // ---------------------- Beginn GStreamer --------------------------
-
-    connect(ui->radioButtonScreencastArea, &QRadioButton::clicked, vkRegionMargins_wl, [=](){
-       vkRegionMargins_wl->slot_singleShot(true);
-    });
-
     PipeWire_wl *pipeWire_wl = new PipeWire_wl(this);
     connect(ui->pushButtonStart_wl,
             &QPushButton::clicked,
@@ -617,7 +612,7 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
             &QvkMagnifierPipeWire_wl::signal_frameReceived,
             vkMagnifier_wl,
             [vkMagnifier_wl](QImage image){
-          vkMagnifier_wl->slot_setCurrentPicture(image);
+        vkMagnifier_wl->slot_setCurrentPicture(image);
     });
 
     // Restore Token in den Settings speichern
@@ -864,21 +859,21 @@ QString QvkMainWindow_wl::get_stringPackageFormat()
 
 QvkMainWindow_wl::PackageFormat QvkMainWindow_wl::get_currentPackageFormat()
 {
-        // 1. Prüfung auf AppImage
-        // AppImage setzt immer die Umgebungsvariable APPIMAGE (Pfad zur .AppImage-Datei)
-        if (qEnvironmentVariableIsSet("APPIMAGE")) {
-            return PackageFormat::AppImage;
-        }
+    // 1. Prüfung auf AppImage
+    // AppImage setzt immer die Umgebungsvariable APPIMAGE (Pfad zur .AppImage-Datei)
+    if (qEnvironmentVariableIsSet("APPIMAGE")) {
+        return PackageFormat::AppImage;
+    }
 
-        // 2. Prüfung auf Flatpak
-        // Flatpak erstellt die Datei /.flatpak-info im Root-Verzeichnis der Sandbox
-        // und setzt oft FLATPAK_ID
-        if (QFile::exists("/.flatpak-info") || qEnvironmentVariableIsSet("FLATPAK_ID")) {
-            return PackageFormat::Flatpak;
-        }
+    // 2. Prüfung auf Flatpak
+    // Flatpak erstellt die Datei /.flatpak-info im Root-Verzeichnis der Sandbox
+    // und setzt oft FLATPAK_ID
+    if (QFile::exists("/.flatpak-info") || qEnvironmentVariableIsSet("FLATPAK_ID")) {
+        return PackageFormat::Flatpak;
+    }
 
-        // Standardmäßige / native Installation
-        return PackageFormat::Native;
+    // Standardmäßige / native Installation
+    return PackageFormat::Native;
 }
 
 
@@ -908,7 +903,7 @@ void QvkMainWindow_wl::get_system_info()
     qDebug().noquote() << global::nameOutput << global::name << "running as:" << QGuiApplication::platformName() << "client";
     qDebug().noquote() << global::nameOutput << global::name << "running on:" << qgetenv( "XDG_SESSION_TYPE" ).toLower();
     qDebug().noquote() << global::nameOutput << "Desktop:" << qgetenv( "XDG_CURRENT_DESKTOP" );
-/*    if ( qgetenv( "XDG_CURRENT_DESKTOP" ) == "KDE" ) {
+    /*    if ( qgetenv( "XDG_CURRENT_DESKTOP" ) == "KDE" ) {
         qDebug().noquote() << global::nameOutput << "KDE Version:" << get_KDE_Version();
         if ( get_KDE_Version() >= "6" ) {
             ui->radioButtonScreencastFullscreen->setText( ui->radioButtonScreencastFullscreen->text() +
@@ -1007,7 +1002,7 @@ void QvkMainWindow_wl::set_CornerWidget()
 
 void QvkMainWindow_wl::set_Connects()
 {
-//    connect(vkRegionMargins_wl,  &QvkRegionMargins_wl::signal_regionMargins, this, [=](){slot_portal_start();});
+    //    connect(vkRegionMargins_wl,  &QvkRegionMargins_wl::signal_regionMargins, this, [=](){slot_portal_start();});
 
     connect(this, &QvkMainWindow_wl::signal_gst_pipeline_finished, this, [=](){ui->radioButtonScreencastFullscreen->setEnabled(true);});
     connect(this, &QvkMainWindow_wl::signal_gst_pipeline_finished, this, [=](){ui->radioButtonScreencastWindow->setEnabled(true);});
@@ -1082,7 +1077,7 @@ void QvkMainWindow_wl::slot_pushButton_snapshot()
     // https://pythonhosted.org/txdbus/dbus_overview.html
     // https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.Screenshot.html#
     QDBusConnection bus = QDBusConnection::sessionBus();
-    QDBusInterface *i = new QDBusInterface("org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop", "org.freedesktop.portal.Screenshot", bus, nullptr);
+    QDBusInterface i("org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop", "org.freedesktop.portal.Screenshot", bus);
 
     QVariantMap options;
     if ( ui->checkBox_snapshot_interactive->isChecked() == false ) {
@@ -1090,10 +1085,17 @@ void QvkMainWindow_wl::slot_pushButton_snapshot()
     } else {
         options["interactive"] = true;
     }
-    QDBusReply<QDBusObjectPath> reply = i->call( "Screenshot", "", options );
+    QDBusReply<QDBusObjectPath> reply = i.call( "Screenshot", "", options );
 
     if( reply.isValid() ) {
-        bus.connect( "", reply.value().path(), "org.freedesktop.portal.Request", "Response", this, SLOT( slot_handle_response_snapshot(uint,QVariantMap) ) );
+        requestPath = reply.value().path();
+        bus.connect("",
+                    requestPath,
+                    "org.freedesktop.portal.Request",
+                    "Response",
+                    this,
+                    SLOT(slot_handle_response_snapshot(uint, QVariantMap))
+                    );
         qDebug().noquote() << global::nameOutput << "[Snapshot]" << reply.value().path();
     } else {
         qDebug().noquote() << global::nameOutput << "[Snapshot] Something is wrong: " << reply.error();
@@ -1110,32 +1112,37 @@ void QvkMainWindow_wl::slot_handle_response_snapshot( uint responseCode, QVarian
         QString filePath_org = fileInfo.absoluteFilePath();
 
         if ( filePath_org > "" ) {
-            if ( whatWasClicked == "pushButtonSnapshot" ) {
-                QPixmap pixmap = QPixmap( filePath_org );
-                QString filePath_new = path_to_snapshot_folder +
-                        "/" +
-                        global::name +
-                        "-" +
-                        QDateTime::currentDateTime().toString( "yyyy-MM-dd_hh-mm-ss.zzz" ) +
-                        "." +
-                        ui->comboBoxSnapshotImageFormats->currentText().toUtf8();
-                pixmap.save( filePath_new );
+            QPixmap pixmap = QPixmap( filePath_org );
+            QString filePath_new = path_to_snapshot_folder +
+                    "/" +
+                    global::name +
+                    "-" +
+                    QDateTime::currentDateTime().toString( "yyyy-MM-dd_hh-mm-ss.zzz" ) +
+                    "." +
+                    ui->comboBoxSnapshotImageFormats->currentText().toUtf8();
+            pixmap.save( filePath_new );
 
-                QFile file( filePath_org );
-                file.remove();
+            QFile file( filePath_org );
+            file.remove();
 
-                if ( ui->checkBoxSnapshotShowBallonInSystray->isChecked() == true ) {
-                    QvkShowMessage_wl *vkShowMessage_wl = new QvkShowMessage_wl();
-                    vkShowMessage_wl->set_StatusIcon( ":/pictures/snapshot/snapshot.png" );
-                    vkShowMessage_wl->set_Image( filePath_new );
-                    vkShowMessage_wl->set_timeOut( 10000 );
-                    vkShowMessage_wl->set_text("");
-                    vkShowMessage_wl->set_WindowTitle( "Snapshot" );
-                    vkShowMessage_wl->set_folderPath( path_to_snapshot_folder );
-                }
-
-                qDebug().noquote() << global::nameOutput << "[Snapshot] Saved under:" << filePath_new;
+            if ( ui->checkBoxSnapshotShowBallonInSystray->isChecked() == true ) {
+                QvkShowMessage_wl *vkShowMessage_wl = new QvkShowMessage_wl();
+                vkShowMessage_wl->set_StatusIcon( ":/pictures/snapshot/snapshot.png" );
+                vkShowMessage_wl->set_Image( filePath_new );
+                vkShowMessage_wl->set_timeOut( 10000 );
+                vkShowMessage_wl->set_text("");
+                vkShowMessage_wl->set_WindowTitle( "Snapshot" );
+                vkShowMessage_wl->set_folderPath( path_to_snapshot_folder );
             }
+
+            qDebug().noquote() << global::nameOutput << "[Snapshot] Saved under:" << filePath_new;
+            QDBusConnection::sessionBus().disconnect("",
+                                                     requestPath,
+                                                     "org.freedesktop.portal.Request",
+                                                     "Response",
+                                                     this,
+                                                     SLOT(slot_handle_response_snapshot(uint, QVariantMap))
+                                                     );
         }
     } else {
         qDebug().noquote() << global::nameOutput << "[Snapshot] Unable to take a screenshot" << results["uri"];

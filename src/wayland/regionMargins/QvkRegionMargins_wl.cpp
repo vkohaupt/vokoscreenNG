@@ -129,14 +129,15 @@ void QvkRegionMargins_wl::slot_singleShot( bool bo )
 void QvkRegionMargins_wl::slot_snapshot()
 {
     QDBusConnection bus = QDBusConnection::sessionBus();
-    QDBusInterface *i = new QDBusInterface("org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop", "org.freedesktop.portal.Screenshot", bus, nullptr);
+    QDBusInterface i("org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop", "org.freedesktop.portal.Screenshot", bus);
 
     QVariantMap options;
     options["interactive"] = false;
-    QDBusReply<QDBusObjectPath> reply = i->call( "Screenshot", "", options );
+    QDBusReply<QDBusObjectPath> reply = i.call( "Screenshot", "", options );
 
     if( reply.isValid() ) {
-        bus.connect( "", reply.value().path(), "org.freedesktop.portal.Request", "Response", this, SLOT( slot_margins_response_snapshot(uint,QVariantMap) ) );
+        requestPath = reply.value().path();
+        bus.connect("", requestPath, "org.freedesktop.portal.Request", "Response", this, SLOT(slot_margins_response_snapshot(uint, QVariantMap)));
         qDebug().noquote() << global::nameOutput << "[QvkRegionMargins_wl] slot_snapshot()" << reply.value().path();
     } else {
         qDebug().noquote() << global::nameOutput << "[QvkRegionMargins_wl] slot_snapshot() Something is wrong: " << reply.error();
@@ -200,6 +201,13 @@ void QvkRegionMargins_wl::slot_margins_response_snapshot( uint responseCode, QVa
 
             setVisible( false );
 
+            QDBusConnection::sessionBus().disconnect("",
+                                                     requestPath,
+                                                     "org.freedesktop.portal.Request",
+                                                     "Response",
+                                                     this,
+                                                     SLOT(slot_margins_response_snapshot(uint, QVariantMap))
+                                                     );
             emit signal_regionMargins();
         }
     } else {
