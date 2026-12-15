@@ -144,6 +144,21 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
             mousecursorONOff = 1;
         }
         portal_wl->slot_startScreenCast(sourceType, mousecursorONOff);
+
+        ui->radioButtonScreencastFullscreen->setDisabled(true);
+        ui->radioButtonScreencastWindow->setDisabled(true);
+        ui->radioButtonScreencastArea->setDisabled(true);
+        ui->toolButtonScreencastAreaReset->setDisabled(true);
+        ui->scrollAreaAudioDevice->setDisabled(true);
+        ui->frameAudiocodec->setDisabled(true);
+        sliderFrames->setDisabled(true);
+        ui->toolButtonFramesReset->setDisabled(true);
+        ui->checkBoxMouseCursorOnOff->setDisabled(true);
+        ui->comboBoxFormat->setDisabled(true);
+        sliderOpenh264->setDisabled(true);
+        ui->toolButtonOpenh264Reset->setDisabled(true);
+        ui->checkBoxMagnifier->setDisabled(true);
+        sliderScreencastCountDown->setDisabled(true);
     });
 
     // Auswahl im Portaldialog wurde getätigt, FD und PATH werden übermittelt
@@ -159,6 +174,20 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
             int ret = vkCountdown_wl.exec();
             if (ret == QDialog::Rejected){
                 portal_wl->slot_stopScreenCast();
+                ui->radioButtonScreencastFullscreen->setEnabled(true);
+                ui->radioButtonScreencastWindow->setEnabled(true);
+                ui->radioButtonScreencastArea->setEnabled(true);
+                ui->toolButtonScreencastAreaReset->setEnabled(true);
+                ui->scrollAreaAudioDevice->setEnabled(true);
+                ui->frameAudiocodec->setEnabled(true);
+                sliderFrames->setEnabled(true);
+                ui->toolButtonFramesReset->setEnabled(true);
+                ui->checkBoxMouseCursorOnOff->setEnabled(true);
+                ui->comboBoxFormat->setEnabled(true);
+                sliderOpenh264->setEnabled(true);
+                ui->toolButtonOpenh264Reset->setEnabled(true);
+                ui->checkBoxMagnifier->setEnabled(true);
+                sliderScreencastCountDown->setEnabled(true);
                 return;
             }
         };
@@ -232,6 +261,28 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
         pipeWire_wl->startStream(pipeWire_wl->m_data);
     });
 
+    // Portaldialog wurde abgebrochen
+    connect(portal_wl,
+            &Portal_wl::signal_portal_aborted,
+            this, [this](){
+
+        ui->radioButtonScreencastFullscreen->setEnabled(true);
+        ui->radioButtonScreencastWindow->setEnabled(true);
+        ui->radioButtonScreencastArea->setEnabled(true);
+        ui->toolButtonScreencastAreaReset->setEnabled(true);
+        ui->scrollAreaAudioDevice->setEnabled(true);
+        ui->frameAudiocodec->setEnabled(true);
+        sliderFrames->setEnabled(true);
+        ui->toolButtonFramesReset->setEnabled(true);
+        ui->checkBoxMouseCursorOnOff->setEnabled(true);
+        ui->comboBoxFormat->setEnabled(true);
+        sliderOpenh264->setEnabled(true);
+        ui->toolButtonOpenh264Reset->setEnabled(true);
+        ui->checkBoxMagnifier->setEnabled(true);
+        sliderScreencastCountDown->setEnabled(true);
+    });
+
+
     // StopButton wurde geklickt und der GStreamer stream wird gestoppt
     connect(ui->pushButtonStop_wl,
             &QPushButton::clicked,
@@ -278,22 +329,6 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
         ui->pushButtonStart_wl->setDisabled(true);
         ui->pushButtonStop_wl->setEnabled(true);
         ui->pushButtonPause_wl->setEnabled(true);
-
-        ui->radioButtonScreencastFullscreen->setDisabled(true);
-        ui->radioButtonScreencastWindow->setDisabled(true);
-        ui->radioButtonScreencastArea->setDisabled(true);
-        ui->toolButtonScreencastAreaReset->setDisabled(true);
-        ui->scrollAreaAudioDevice->setDisabled(true);
-        ui->frameAudiocodec->setDisabled(true);
-        sliderFrames->setDisabled(true);
-        ui->toolButtonFramesReset->setDisabled(true);
-        ui->checkBoxMouseCursorOnOff->setDisabled(true);
-        ui->comboBoxFormat->setDisabled(true);
-        sliderOpenh264->setDisabled(true);
-        ui->toolButtonOpenh264Reset->setDisabled(true);
-        ui->checkBoxMagnifier->setDisabled(true);
-        sliderScreencastCountDown->setDisabled(true);
-
     });
 
     // Status der Widgets ändern bei Stop
@@ -322,7 +357,6 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
         ui->toolButtonOpenh264Reset->setEnabled(true);
         ui->checkBoxMagnifier->setEnabled(true);
         sliderScreencastCountDown->setEnabled(true);
-
     });
 
     connect(ui->pushButtonPause_wl,
