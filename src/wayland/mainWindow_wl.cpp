@@ -1276,35 +1276,6 @@ QString QvkMainWindow_wl::get_Area_Videocrop()
 }
 
 
-void QvkMainWindow_wl::slot_portal_dialog_aborted()
-{
-    ui->pushButtonStart_wl->setEnabled( true );
-    ui->pushButtonStop_wl->setEnabled( false );
-    ui->radioButtonScreencastFullscreen->setEnabled( true );
-    ui->radioButtonScreencastWindow->setEnabled( true );
-    ui->radioButtonScreencastArea->setEnabled( true );
-    ui->frameVideoPath->setEnabled( true );
-    ui->frame_video->setEnabled( true );
-    if (ui->comboBoxFormat->currentText() == "gif"){
-        ui->frame_audio->setDisabled(true);
-    }else{
-        ui->frame_audio->setEnabled(true);
-    }
-    ui->frameAudiocodec->setEnabled( true );
-    if ( ui->radioButtonScreencastArea->isChecked() == true ) {
-        ui->toolButtonScreencastAreaReset->setEnabled( true );
-    }
-
-    if ( QSystemTrayIcon::isSystemTrayAvailable() == true ) {
-        vkSystray->startAction->setEnabled(true);
-        vkSystray->stopAction->setEnabled(false);
-        vkSystray->pauseAction->setEnabled(false);
-        vkSystray->continueAction->setEnabled(false);
-        vkSystray->slot_setSystrayIcon();
-    }
-}
-
-
 void QvkMainWindow_wl::set_SpezialSliders()
 {
     sliderScreencastCountDown = new QvkSpezialSlider( Qt::Horizontal );

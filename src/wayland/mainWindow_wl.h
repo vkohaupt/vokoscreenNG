@@ -110,7 +110,6 @@ public slots:
 
 
 private slots:
-    void slot_portal_dialog_aborted();
     void slot_newVideoPath();
     void slot_videoFileSystemWatcherSetNewPath();
     void slot_log_folder();
