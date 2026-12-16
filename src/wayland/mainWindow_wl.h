@@ -101,7 +101,6 @@ private:
     QString requestPath;
     // Snapshot
 
-    QvkConvert_mkv_gif_wl *vkConvert_mkv_gif_wl;
     void checkVideoDirectory(QString path);
 
     PipeWire_wl *pipeWire_wl = nullptr;

@@ -250,7 +250,6 @@ protected:
     void resizeEvent(QResizeEvent *event) override;
     void changeEvent(QEvent *event) override;
 
-
 };
 
 #endif // MAINWINDOW_H

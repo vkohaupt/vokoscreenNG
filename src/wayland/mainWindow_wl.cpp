@@ -1,9 +1,9 @@
 #include "mainWindow_wl.h"
 #include "QvkShowMessage_wl.h"
-#include "QvkConvert_mkv_gif_wl.h"
 #include "QvkAudioPipewireController_wl.h"
 #include "QvkPlayerController_wl.h"
 #include "QvkMagnifier_wl.h"
+#include "QvkConvertDialog_wl.h"
 
 #include "global.h"
 #include "QvkDirDialog.h"
@@ -341,7 +341,9 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
         if (ui->comboBoxFormat->currentText() == "gif"){
             QString filePath = pipeWire_wl->m_data.filename.replace(".gif", ".mkv");
             filePath = filePath.replace("\"", "");
-            vkConvert_mkv_gif_wl->slot_convert_mkv_to_gif(filePath);
+
+            QvkConvertDialog_wl dialog(filePath, this);
+            dialog.exec();
         }
         ui->pushButtonStart_wl->setEnabled(true);
         ui->pushButtonStop_wl->setEnabled(false);
@@ -424,14 +426,6 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
     ui->line_cisco->hide();
     ui->label_Upate_tab_2->hide();
     //    ui->widgetLanguageAndHelp->setVisible( false );
-
-    vkConvert_mkv_gif_wl = new QvkConvert_mkv_gif_wl(ui);
-    connect(vkConvert_mkv_gif_wl,
-            &QvkConvert_mkv_gif_wl::signal_gst_stream_start,
-            this, [=](){
-        ui->pushButtonStop_wl->setDisabled(true);
-        ui->pushButtonPause_wl->setDisabled(true);
-    });
 
     QList<QScreen *> screen = QGuiApplication::screens();
     if ( !screen.empty() ) {
