@@ -331,6 +331,12 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
         ui->pushButtonStart_wl->setDisabled(true);
         ui->pushButtonStop_wl->setEnabled(true);
         ui->pushButtonPause_wl->setEnabled(true);
+        vkInformation->slot_beginRecordTime(QTime::currentTime().toString( "hh:mm:ss" ) );
+
+        // Dateiname übergeben damit die Dateigröße ermittelt werden kann
+        QFileInfo info(pipeWire_wl->m_data.filename);
+        QString fileName = info.fileName().replace("\"", "");
+        vkInformation->slot_newVideoFilename(fileName);
     });
 
     // Status der Widgets ändern bei Stop

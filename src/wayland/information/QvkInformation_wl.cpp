@@ -153,7 +153,6 @@ void QvkInformation_wl::slot_StorageInfo()
     QStringList filters;
     filters << newVideoFilename;
     QStringList videoFileList = dir.entryList(filters, QDir::Files, QDir::Time);
-
     if (!videoFileList.empty()){
         QString string;
         string.append(ui->lineEditVideoPath->text());
