@@ -19,7 +19,6 @@
 #include "QvkCameraController_wl.h"
 #include "QvkAudioPipewireController_wl.h"
 #include "QvkHelpBrowser_wl.h"
-#include "QvkConvert_mkv_gif_wl.h"
 
 #include <QMainWindow>
 #include <QWidget>

@@ -1443,11 +1443,10 @@ void QvkMainWindow_wl::set_RegionChoice()
 
 void QvkMainWindow_wl::slot_newVideoPath()
 {
-    QvkDirDialog *vkDirDialog = new QvkDirDialog;
-    if ( vkDirDialog->exec() == QDialog::Accepted ) {
-        if ( !vkDirDialog->selectedFiles().empty() ) {
-            ui->lineEditVideoPath->setText( vkDirDialog->selectedFiles().at(0) );
-        }
+    QvkDirDialog vkDirDialog(this);
+    vkDirDialog.exec();
+    if ( !vkDirDialog.selectedFiles().empty() ) {
+        ui->lineEditVideoPath->setText( vkDirDialog.selectedFiles().at(0) );
     }
 }
 
