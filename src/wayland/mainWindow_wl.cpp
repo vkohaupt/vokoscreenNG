@@ -275,7 +275,7 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
         ui->scrollAreaAudioDevice->setEnabled(true);
         ui->frameAudiocodec->setEnabled(true);
         sliderFrames->setEnabled(true);
-        ui->toolButtonFramesReset->setEnabled(true);
+        ui->toolButtonScreencastAreaReset->setEnabled(ui->radioButtonScreencastArea->isChecked());
         ui->checkBoxMouseCursorOnOff->setEnabled(true);
         ui->comboBoxFormat->setEnabled(true);
         sliderOpenh264->setEnabled(true);
@@ -357,6 +357,7 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
         ui->scrollAreaAudioDevice->setEnabled(true);
         ui->frameAudiocodec->setEnabled(true);
         sliderFrames->setEnabled(true);
+        ui->toolButtonScreencastAreaReset->setEnabled(ui->radioButtonScreencastArea->isChecked());
         ui->toolButtonFramesReset->setEnabled(true);
         ui->checkBoxMouseCursorOnOff->setEnabled(true);
         ui->comboBoxFormat->setEnabled(true);
