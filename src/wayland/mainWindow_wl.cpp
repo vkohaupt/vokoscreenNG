@@ -161,6 +161,7 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
         ui->toolButtonOpenh264Reset->setDisabled(true);
         ui->checkBoxMagnifier->setDisabled(true);
         sliderScreencastCountDown->setDisabled(true);
+        ui->frameVideoPath->setDisabled(true);
     });
 
     // Auswahl im Portaldialog wurde getätigt, FD und PATH werden übermittelt
@@ -190,6 +191,7 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
                 ui->toolButtonOpenh264Reset->setEnabled(true);
                 ui->checkBoxMagnifier->setEnabled(true);
                 sliderScreencastCountDown->setEnabled(true);
+                ui->frameVideoPath->setEnabled(true);
                 return;
             }
         };
@@ -282,6 +284,7 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
         ui->toolButtonOpenh264Reset->setEnabled(true);
         ui->checkBoxMagnifier->setEnabled(true);
         sliderScreencastCountDown->setEnabled(true);
+        ui->frameVideoPath->setEnabled(true);
     });
 
 
@@ -373,6 +376,7 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
         ui->toolButtonOpenh264Reset->setEnabled(true);
         ui->checkBoxMagnifier->setEnabled(true);
         sliderScreencastCountDown->setEnabled(true);
+        ui->frameVideoPath->setEnabled(true);
     });
 
     connect(ui->pushButtonPause_wl,
