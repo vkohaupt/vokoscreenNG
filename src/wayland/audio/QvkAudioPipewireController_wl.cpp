@@ -97,7 +97,27 @@ void QvkAudioPipewireController_wl::slot_pluggedInOutDevice(QString string)
         connect(vkAudioPipewireSingle_wl,
                 &QvkAudioPipewireSingle_wl::signal_haveAudioDeviceSelected,
                 this,
-                [=](bool value){
+                [this](bool value){
+
+            // ---------- Begin: Im Infobereich den Audiocodec anzeigen
+            QList<QCheckBox *> listCheckBox = ui->scrollAreaAudioDevice->findChildren<QCheckBox *>();
+            bool check = false;
+            for(int x = 0; x < listCheckBox.count(); x++){
+                QCheckBox *checkBox = listCheckBox.at(x);
+                if (checkBox->isChecked() == true){
+                    check = true;
+                    break;
+                }
+            }
+
+            // Label "labelInfoAudiocodec" ermitteln;
+            if (check == true){
+                ui->labelInfoAudiocodec->setText(ui->comboBoxAudioCodec->currentText());
+            } else {
+                ui->labelInfoAudiocodec->setText("");
+            }
+            // ---------- Ende: Im Infobereich den Audiocodec anzeigen
+
             ui->labelAudioCodec->setEnabled(value);
             ui->comboBoxAudioCodec->setEnabled(value);
             ui->checkBoxSeparatedAudioTracks->setEnabled(value);
