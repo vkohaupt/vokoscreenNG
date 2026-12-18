@@ -103,10 +103,10 @@ void QvkAudioPipewireController_wl::slot_pluggedInOutDevice(QString string)
             }
             // ---------- Ende: Im Infobereich den Audiocodec anzeigen
 
-            ui->labelAudioCodec->setEnabled(value);
-            ui->comboBoxAudioCodec->setEnabled(value);
-            ui->checkBoxSeparatedAudioTracks->setEnabled(value);
-            ui->toolButtonSeparatedAudioTracksReset->setEnabled(value);
+            ui->labelAudioCodec->setEnabled(check);
+            ui->comboBoxAudioCodec->setEnabled(check);
+            ui->checkBoxSeparatedAudioTracks->setEnabled(check);
+            ui->toolButtonSeparatedAudioTracksReset->setEnabled(check);
         });
     }
 
