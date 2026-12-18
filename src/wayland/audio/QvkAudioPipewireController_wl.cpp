@@ -133,5 +133,4 @@ void QvkAudioPipewireController_wl::slot_pluggedInOutDevice(QString string)
             }
         }
     }
-//    slot_audioDeviceSelected();
 }

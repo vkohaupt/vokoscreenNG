@@ -18,6 +18,7 @@
 #include <QCheckBox>
 #include <QTimer>
 #include <QDateTime>
+#include <QCloseEvent>
 
 QvkConvertDialog_wl::QvkConvertDialog_wl(QString filePath, QWidget *parent) :
     QDialog(parent),
@@ -27,12 +28,36 @@ QvkConvertDialog_wl::QvkConvertDialog_wl(QString filePath, QWidget *parent) :
     setWindowTitle(global::name + " " + global::version);
 
     // Is needed only for the translated text
-    QDialogButtonBox *buttonBox = new QDialogButtonBox(QDialogButtonBox::Close, this);
-    buttonBox->hide();
-    QList<QPushButton *> list = buttonBox->findChildren<QPushButton *>();
-    ui->pushButtonClose->setText(list.at(0)->text());
+    QDialogButtonBox *buttonBoxClose = new QDialogButtonBox(QDialogButtonBox::Close, this);
+    buttonBoxClose->hide();
+    QList<QPushButton *> listClose = buttonBoxClose->findChildren<QPushButton *>();
+    ui->pushButtonClose->setText(listClose.at(0)->text());
+
+    QDialogButtonBox *buttonBoxAbort = new QDialogButtonBox(QDialogButtonBox::Abort, this);
+    buttonBoxAbort->hide();
+    QList<QPushButton *> listAbort = buttonBoxAbort->findChildren<QPushButton *>();
+    ui->pushButtonAbort->setText(listAbort.at(0)->text());
 
     connect(ui->pushButtonClose, &QPushButton::clicked, this, [=](){close();});
+    connect(ui->pushButtonAbort, &QPushButton::clicked, this, [=](){
+        if (pipelineGIF) {
+            abort = true;
+            qDebug().noquote() << global::nameOutput << "[Convert] [mkv to gif] Abort was triggered:";
+            m_timer->stop();
+            gst_element_set_state(pipelineGIF, GST_STATE_NULL);
+            gst_object_unref(pipelineGIF);
+            pipelineGIF = nullptr;
+
+            // Gif Datei löschen
+            QString gifFile = muxerVideoFilename;
+            gifFile.replace(".mkv", ".gif");
+            QFile::remove(gifFile);
+
+            ui->pushButtonClose->setEnabled(true);
+            ui->pushButtonAbort->setDisabled(true);
+        }
+    });
+
 
     m_timer = new QTimer(this);
     connect(this,
@@ -52,6 +77,7 @@ QvkConvertDialog_wl::QvkConvertDialog_wl(QString filePath, QWidget *parent) :
         m_timer->stop();
         ui->progressBar->setValue(10000);
         ui->pushButtonClose->setEnabled(true);
+        ui->pushButtonAbort->setDisabled(true);
     });
 
     connect(this,
@@ -68,7 +94,6 @@ QvkConvertDialog_wl::QvkConvertDialog_wl(QString filePath, QWidget *parent) :
             this,
             &QvkConvertDialog_wl::slot_onTick100ms);
 
-
     // Ab hier wird die zu verbleibende Zeit ermittelt
     connect(this,
             &QvkConvertDialog_wl::signal_gst_stream_start_time,
@@ -81,23 +106,23 @@ QvkConvertDialog_wl::QvkConvertDialog_wl(QString filePath, QWidget *parent) :
             &QvkConvertDialog_wl::signal_gst_stream_position_duration,
             this,
             [=](qreal pos, qreal dur){
-            // Division durch Null verhindern (falls das Signal bei Start pos = 0 liefert)
-            if (pos <= 0){return;}
+        // Division durch Null verhindern (falls das Signal bei Start pos = 0 liefert)
+        if (pos <= 0){return;}
 
-            qreal remaining_time_div = remaining_time_start.msecsTo(QTime::currentTime());
-            qreal aa = remaining_time_div / pos * dur;
-            int verbleibendeZeit = (int)((aa - remaining_time_div)/1000);
-            QTime time(0,0,0);
-            QTime t(0,0,0);
-            t = time.addSecs(verbleibendeZeit);
+        qreal remaining_time_div = remaining_time_start.msecsTo(QTime::currentTime());
+        qreal aa = remaining_time_div / pos * dur;
+        int verbleibendeZeit = (int)((aa - remaining_time_div)/1000);
+        QTime time(0,0,0);
+        QTime t(0,0,0);
+        t = time.addSecs(verbleibendeZeit);
 
-            // Verbleibende Zeit sollte nur einmal in der Sekunde angezeigt werden.
-            // Alle 100ms ist zu oft da es zu arg flackert.
-            qint64 newTime = QDateTime::currentSecsSinceEpoch();;
-            if((newTime - oldTime) >= 1 ){
-                oldTime = QDateTime::currentSecsSinceEpoch();
-                ui->labelRamainingTime->setText(t.toString("hh:mm:ss"));
-            }
+        // Verbleibende Zeit sollte nur einmal in der Sekunde angezeigt werden.
+        // Alle 100ms ist zu oft da es zu arg flackert.
+        qint64 newTime = QDateTime::currentSecsSinceEpoch();;
+        if((newTime - oldTime) >= 1 ){
+            oldTime = QDateTime::currentSecsSinceEpoch();
+            ui->labelRamainingTime->setText(t.toString("hh:mm:ss"));
+        }
     });
     // Ende verbleibende Zeit
 
@@ -155,106 +180,108 @@ GstBusSyncReply QvkConvertDialog_wl::call_bus_message_convert_gif(GstBus *bus, G
 
     switch(GST_MESSAGE_TYPE (message))
     {
-    case GST_MESSAGE_ELEMENT:{
-        break;
-    }
-    case GST_MESSAGE_ERROR:{
-        qDebug().noquote() << global::nameOutput << "[Convert] [mkv to gif] GST_MESSAGE_ERROR";
-        break;
-    }
-    case GST_MESSAGE_EOS:{
-        // ---------------- Begin: Pipeline auf null setzen -----------------------------
-        QvkConvertDialog_wl *self = static_cast<QvkConvertDialog_wl*>(data);
-        GstElement *pipeline = self->pipelineGIF;
-        g_idle_add(set_pipeline_null_idle, pipeline);
-        // ---------------- End: Pipeline auf null setzen -----------------------------
+        case GST_MESSAGE_ELEMENT:{
+                break;
+            }
+        case GST_MESSAGE_ERROR:{
+                qDebug().noquote() << global::nameOutput << "[Convert] [mkv to gif] GST_MESSAGE_ERROR";
+                break;
+            }
+        case GST_MESSAGE_EOS:{
+                // ---------------- Begin: Pipeline auf null setzen -----------------------------
+                QvkConvertDialog_wl *self = static_cast<QvkConvertDialog_wl*>(data);
+                GstElement *pipeline = self->pipelineGIF;
+                g_idle_add(set_pipeline_null_idle, pipeline);
+                // ---------------- End: Pipeline auf null setzen -----------------------------
 
-        // ---------------- Begin: Zeit für das Remuxen ermitteln -----------------------------
-        qDebug().noquote() << global::nameOutput << "[Convert] [mkv to gif] GST_MESSAGE_EOS";
-        QTime timeEnd = QTime::currentTime();
-        qreal timeDiv = timeStart.msecsTo(timeEnd);
-        QString msg = "[Convert] [mkv to gif] in " + QString::number(timeDiv/1000) + " seconds";
-        qDebug().noquote() << global::nameOutput << "[Convert] [mkv to gif] in" << timeDiv/1000 << "seconds";
-        // WICHTIG: Signal über einen Thread-Wechsel (QueuedConnection) senden.
-        // Qt erledigt das automatisch, wenn Signal und Slot in verschiedenen Threads leben,
-        // oder wenn wir invokeMethod nutzen:
-        QMetaObject::invokeMethod(self, [self, msg](){
-            emit self->signal_gst_eos(msg);
-        }, Qt::QueuedConnection);
-        // ---------------- Ende: Zeit für das Remuxen ermitteln -----------------------------
+                // ---------------- Begin: Zeit für das Remuxen ermitteln -----------------------------
+                qDebug().noquote() << global::nameOutput << "[Convert] [mkv to gif] GST_MESSAGE_EOS";
+                QTime timeEnd = QTime::currentTime();
+                qreal timeDiv = timeStart.msecsTo(timeEnd);
+                QString msg = "[Convert] [mkv to gif] in " + QString::number(timeDiv/1000) + " seconds";
+                qDebug().noquote() << global::nameOutput << "[Convert] [mkv to gif] in" << timeDiv/1000 << "seconds";
+                // WICHTIG: Signal über einen Thread-Wechsel (QueuedConnection) senden.
+                // Qt erledigt das automatisch, wenn Signal und Slot in verschiedenen Threads leben,
+                // oder wenn wir invokeMethod nutzen:
+                QMetaObject::invokeMethod(self, [self, msg](){
+                    emit self->signal_gst_eos(msg);
+                }, Qt::QueuedConnection);
+                // ---------------- Ende: Zeit für das Remuxen ermitteln -----------------------------
 
-        break;
-    }
-    case GST_MESSAGE_STREAM_START:{
-        // ---------------- Begin: Zeit für das Remuxen ermitteln -----------------------------
-        qDebug().noquote() << global::nameOutput << "[Convert] [mkv to gif] GST_MESSAGE_STREAM_START";
-        timeStart = QTime::currentTime();
-        // ---------------- Ende: Zeit für das Remuxen ermitteln -----------------------------
+                break;
+            }
+        case GST_MESSAGE_STREAM_START:{
+                // ---------------- Begin: Zeit für das Remuxen ermitteln -----------------------------
+                qDebug().noquote() << global::nameOutput << "[Convert] [mkv to gif] GST_MESSAGE_STREAM_START";
+                timeStart = QTime::currentTime();
+                // ---------------- Ende: Zeit für das Remuxen ermitteln -----------------------------
 
-        // ---------------- Begin: emit für Progressbar ----------------------------------
-        QvkConvertDialog_wl *self = static_cast<QvkConvertDialog_wl*>(data);
-        QMetaObject::invokeMethod(self, [self](){
-            emit self->signal_gst_stream_start();
+                // ---------------- Begin: emit für Progressbar ----------------------------------
+                QvkConvertDialog_wl *self = static_cast<QvkConvertDialog_wl*>(data);
+                QMetaObject::invokeMethod(self, [self](){
+                    emit self->signal_gst_stream_start();
 
-            // Zum ermitteln der zu verbleibenden Zeit
-            emit self->signal_gst_stream_start_time(timeStart);
-        }, Qt::QueuedConnection);
-        // ---------------- End: emit für Progressbar ----------------------------------
+                    // Zum ermitteln der zu verbleibenden Zeit
+                    emit self->signal_gst_stream_start_time(timeStart);
+                }, Qt::QueuedConnection);
+                // ---------------- End: emit für Progressbar ----------------------------------
 
-        break;
-    }
-    case GST_MESSAGE_STATE_CHANGED:{
-        // Nach Abschluß des remuxen wird die mkv gelöscht.
-        // Dabei muß sichergestellt sein das GST_STATE_NULL für die gif Pipeline erreicht wurde.
-        // Und mit der Funktion is_FileOpenByAnyProcess wird überprüft das ja kein Process
-        // mehr auf die gif zugreift.
-        QvkConvertDialog_wl *self = static_cast<QvkConvertDialog_wl*>(data);
-        GstElement *pipeline = self->pipelineGIF;
-        if (GST_MESSAGE_SRC(message) == GST_OBJECT(pipeline)){
-            GstState old_state, new_state, pending;
-            gst_message_parse_state_changed(message, &old_state, &new_state, &pending);
-            qDebug().noquote() << global::nameOutput << "[Convert] [mkv to gif] Pipeline state changed from:"
-                               << gst_element_state_get_name(old_state)
-                               << "to" << gst_element_state_get_name(new_state);
-        }
-
-        GstState old_state, new_state, pending;
-        gst_message_parse_state_changed(message, &old_state, &new_state, &pending);
-        if (new_state == GST_STATE_NULL){
-            QString muxerVideoFilename_MKV = self->muxerVideoFilename;
-            QString muxerVideoFilename_GIF = self->muxerVideoFilename;;
-            muxerVideoFilename_GIF.replace(".mkv", ".gif");
-
-            QFile file(muxerVideoFilename_MKV);
-            if (file.exists() == true){
-                bool bo = is_FileOpenByAnyProcess(muxerVideoFilename_GIF);
-                if (bo == false){
-                    qDebug().noquote() << global::nameOutput
-                                       << "[Convert] [mkv to gif] File is not open and ready to use:"
-                                       << muxerVideoFilename_GIF;
+                break;
+            }
+        case GST_MESSAGE_STATE_CHANGED:{
+                // Nach Abschluß des remuxen wird die mkv gelöscht.
+                // Dabei muß sichergestellt sein das GST_STATE_NULL für die gif Pipeline erreicht wurde.
+                // Und mit der Funktion is_FileOpenByAnyProcess wird überprüft das ja kein Process
+                // mehr auf die gif zugreift.
+                QvkConvertDialog_wl *self = static_cast<QvkConvertDialog_wl*>(data);
+                GstElement *pipeline = self->pipelineGIF;
+                if (GST_MESSAGE_SRC(message) == GST_OBJECT(pipeline)){
+                    GstState old_state, new_state, pending;
+                    gst_message_parse_state_changed(message, &old_state, &new_state, &pending);
+                    qDebug().noquote() << global::nameOutput << "[Convert] [mkv to gif] Pipeline state changed from:"
+                                       << gst_element_state_get_name(old_state)
+                                       << "to" << gst_element_state_get_name(new_state);
                 }
-                if (bo == false){
-                    QFile file(muxerVideoFilename_MKV);
-                    if (file.exists() == true){
-                        if (file.remove() == true){
-                            qDebug().noquote() << global::nameOutput
-                                               << "[Convert] [mkv to gif] File was deleted:"
-                                               << muxerVideoFilename_MKV;
-                        }else{
-                            qDebug().noquote() << global::nameOutput
-                                               << "[Convert] [mkv to gif] File could not be deleted:"
-                                               << muxerVideoFilename_MKV;
+
+                GstState old_state, new_state, pending;
+                gst_message_parse_state_changed(message, &old_state, &new_state, &pending);
+                if (new_state == GST_STATE_NULL){
+                    if (self->abort == false){ // Abbruchtaste wurde nicht gedrückt
+                        QString muxerVideoFilename_MKV = self->muxerVideoFilename;
+                        QString muxerVideoFilename_GIF = self->muxerVideoFilename;;
+                        muxerVideoFilename_GIF.replace(".mkv", ".gif");
+
+                        QFile file(muxerVideoFilename_MKV);
+                        if (file.exists() == true){
+                            bool bo = is_FileOpenByAnyProcess(muxerVideoFilename_GIF);
+                            if (bo == false){
+                                qDebug().noquote() << global::nameOutput
+                                                   << "[Convert] [mkv to gif] File is not open and ready to use:"
+                                                   << muxerVideoFilename_GIF;
+                            }
+                            if (bo == false){
+                                QFile file(muxerVideoFilename_MKV);
+                                if (file.exists() == true){
+                                    if (file.remove() == true){
+                                        qDebug().noquote() << global::nameOutput
+                                                           << "[Convert] [mkv to gif] File was deleted:"
+                                                           << muxerVideoFilename_MKV;
+                                    }else{
+                                        qDebug().noquote() << global::nameOutput
+                                                           << "[Convert] [mkv to gif] File could not be deleted:"
+                                                           << muxerVideoFilename_MKV;
+                                    }
+                                    emit self->signal_gst_convert_finished();
+                                }
+                            }
                         }
-                        emit self->signal_gst_convert_finished();
                     }
                 }
-            }
-        }
 
-        break;
-    }
-    default:
-        break;
+                break;
+            }
+        default:
+            break;
     }
     return GST_BUS_PASS;
 }
@@ -279,14 +306,14 @@ void QvkConvertDialog_wl::slot_convert_mkv_to_gif(QString filePath)
     QString VK_Pipeline;
     QString fileNameGIF = fileInfo.baseName() + ".gif";
     VK_Pipeline = "filesrc location=\"" + filePath + "\""
-            " ! matroskademux name=demux demux.video_0"
-            " ! queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600"
-            " ! h264parse"
-            " ! openh264dec"
-            " ! queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600"
-            " ! videoconvert"
-            " ! gifenc speed=30 repeat=-1"
-            " ! filesink location=\"" + path + "/" + fileNameGIF + "\"";
+                                                     " ! matroskademux name=demux demux.video_0"
+                                                     " ! queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600"
+                                                     " ! h264parse"
+                                                     " ! openh264dec"
+                                                     " ! queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600"
+                                                     " ! videoconvert"
+                                                     " ! gifenc speed=30 repeat=-1"
+                                                     " ! filesink location=\"" + path + "/" + fileNameGIF + "\"";
 
     qDebug().noquote() << global::nameOutput << "[Convert]" << VK_Pipeline;
 
@@ -364,4 +391,22 @@ bool QvkConvertDialog_wl::is_FileOpenByAnyProcess(QString targetFilePath)
     }
 
     return false; // Keine Übereinstimmung im gesamten System gefunden
+}
+
+void QvkConvertDialog_wl::closeEvent(QCloseEvent *event) {
+
+    QPushButton *button = qobject_cast<QPushButton*>(sender());
+    if (button) {
+        if (button == ui->pushButtonClose) {
+            close();
+            return;
+        }
+    }
+    if (button) {
+        if (button == ui->pushButtonAbort) {
+            close();
+            return;
+        }
+    }
+    event->ignore(); // Klick auf das "X" wird ignoriert
 }
