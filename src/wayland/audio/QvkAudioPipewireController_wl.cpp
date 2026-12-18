@@ -51,21 +51,6 @@ QvkAudioPipewireController_wl::~QvkAudioPipewireController_wl()
 }
 
 
-void QvkAudioPipewireController_wl::slot_audioDeviceSelected()
-{
-    bool value = false;
-    QList<QCheckBox *> listCheckBox = ui->scrollAreaAudioDevice->findChildren<QCheckBox *>();
-    for(int i = 0; i < listCheckBox.count(); i++){
-        QCheckBox *checkBox = listCheckBox.at(i);
-        if (checkBox->checkState() == Qt::Checked){
-            value = true;
-            break;
-        }
-    }
-    emit signal_haveAudioDeviceSelected(value);
-}
-
-
 void QvkAudioPipewireController_wl::slot_pluggedInOutDevice(QString string)
 {
     QString deviceID    = string.section(":::", 0, 0); // DeviceID
@@ -123,15 +108,6 @@ void QvkAudioPipewireController_wl::slot_pluggedInOutDevice(QString string)
             ui->checkBoxSeparatedAudioTracks->setEnabled(value);
             ui->toolButtonSeparatedAudioTracksReset->setEnabled(value);
         });
-        connect(this,
-                &QvkAudioPipewireController_wl::signal_haveAudioDeviceSelected,
-                this,
-                [=](bool value){
-            ui->labelAudioCodec->setEnabled(value);
-            ui->comboBoxAudioCodec->setEnabled(value);
-            ui->checkBoxSeparatedAudioTracks->setEnabled(value);
-            ui->toolButtonSeparatedAudioTracksReset->setEnabled(value);
-        });
     }
 
     if (action == "[Audio-device-removed]"){
@@ -157,5 +133,5 @@ void QvkAudioPipewireController_wl::slot_pluggedInOutDevice(QString string)
             }
         }
     }
-    slot_audioDeviceSelected();
+//    slot_audioDeviceSelected();
 }

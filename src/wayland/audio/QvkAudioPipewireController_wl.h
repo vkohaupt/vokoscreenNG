@@ -40,7 +40,6 @@ public:
 
 
 public slots:
-    void slot_audioDeviceSelected();
 
 
 private:
@@ -55,7 +54,7 @@ protected:
 
 
 signals:
-    void signal_haveAudioDeviceSelected(bool);
+
 };
 
 #endif
