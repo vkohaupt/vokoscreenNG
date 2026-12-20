@@ -37,6 +37,7 @@
 #include <QList>
 #include <QScreen>
 #include <QGuiApplication>
+#include <QtConcurrent/QtConcurrent>
 
 #include "mainwindow.h"
 #include "ui_formMainWindow.h"
@@ -612,7 +613,7 @@ QvkMainWindow::QvkMainWindow(QWidget *parent) : QMainWindow(parent),
     // End Tabs
 
     // Close GUI
-    connect( this,      SIGNAL( signal_close() ),       ui->pushButtonContinue, SLOT( click() ) );
+//    connect( this,      SIGNAL( signal_close() ),       ui->pushButtonContinue, SLOT( click() ) );
     connect( this,      SIGNAL( signal_close() ),       ui->pushButtonStop,     SLOT( click() ) );
     connect( this,      SIGNAL( signal_close() ),       vkHelp,                 SLOT( slot_cleanUp() ) );
     connect( this,      SIGNAL( signal_close() ),       vkHelp->vkLocale,       SLOT( slot_cleanUp() ) );
@@ -1654,6 +1655,7 @@ QString QvkMainWindow::VK_getXimagesrc()
           QStringList stringList;
           stringList << "ximagesrc"
                      << "display-name=" + qgetenv( "DISPLAY" )
+                     << "do-timestamp=true"
                      << "use-damage=false"
                      << "show-pointer=" + showPointer
                      << "startx=" + get_x_From_Screen()
@@ -1674,6 +1676,7 @@ QString QvkMainWindow::VK_getXimagesrc()
         QStringList stringList;
         stringList << "ximagesrc"
                    << "display-name=" + qgetenv( "DISPLAY" )
+                   << "do-timestamp=true"
                    << "use-damage=false"
                    << "show-pointer=" + showPointer
                    << "xid=" + xid;
@@ -1685,6 +1688,7 @@ QString QvkMainWindow::VK_getXimagesrc()
         stringList << "ximagesrc"
                    << "display-name=" + qgetenv( "DISPLAY" )
                    << "use-damage=false"
+                   << "do-timestamp=true"
                    << "show-pointer=" + showPointer
                    << "startx=" + QString::number( vkRegionChoise->x() + vkRegionChoise->getXRecordArea() )
                    << "starty=" + QString::number( vkRegionChoise->y() + vkRegionChoise->getYRecordArea() )
@@ -2133,12 +2137,13 @@ void QvkMainWindow::slot_Start()
     VK_PipelineList << VK_getCapsFilter();
     VK_PipelineList << "videoconvert";
     VK_PipelineList << "videorate";
-    VK_PipelineList << "queue max-size-bytes=1073741824 max-size-time=10000000000 max-size-buffers=1000";
+    VK_PipelineList << "queue max-size-buffers=0 max-size-bytes=0 max-size-time=2000000000";
+    VK_PipelineList << "valve name=video_valve drop=false"; // <--- HINZUFÜGEN
     VK_PipelineList << Vk_get_Videocodec_Encoder();
 
     // Only if one or more audiodevice is selected
     if ( ( VK_getSelectedAudioDevice().count() > 0 ) and ( ui->comboBoxAudioCodec->count() > 0 ) ) {
-        VK_PipelineList << "queue";
+        VK_PipelineList << "queue max-size-buffers=0 max-size-bytes=0 max-size-time=2000000000";
         VK_PipelineList << "mux.";
     }
 
@@ -2146,13 +2151,14 @@ void QvkMainWindow::slot_Start()
     if ( ( VK_getSelectedAudioDevice().count() == 1 ) and ( ui->comboBoxAudioCodec->count() > 0 ) )
     {
         #ifdef Q_OS_UNIX
-            VK_PipelineList << "pipewiresrc target-object=" + VK_getSelectedAudioDevice().at(0).section(":::", 0, 0);
+            VK_PipelineList << "pipewiresrc do-timestamp=true provide-clock=false target-object=" + VK_getSelectedAudioDevice().at(0).section(":::", 0, 0);
             VK_PipelineList << "audioconvert";
-            VK_PipelineList << "audiorate";
+            VK_PipelineList << "audiorate skip-to-first=true";
             VK_PipelineList << "audio/x-raw, channels=2";
-            VK_PipelineList << "queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600";
+            VK_PipelineList << "queue max-size-buffers=0 max-size-bytes=0 max-size-time=2000000000";
+            VK_PipelineList << "valve name=audio_valve_0 drop=false";
             VK_PipelineList << ui->comboBoxAudioCodec->currentData().toString();
-            VK_PipelineList << "queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600";
+            VK_PipelineList << "queue max-size-buffers=0 max-size-bytes=0 max-size-time=2000000000";
             VK_PipelineList << "mux.";
         #endif
 
@@ -2182,10 +2188,10 @@ void QvkMainWindow::slot_Start()
         for ( int x = 0; x < VK_getSelectedAudioDevice().count(); x++ )
         {
             #ifdef Q_OS_UNIX
-                VK_PipelineList << "pipewiresrc target-object=" + VK_getSelectedAudioDevice().at(x).section(":::", 0, 0);
+                VK_PipelineList << "pipewiresrc do-timestamp=true target-object=" + VK_getSelectedAudioDevice().at(x).section(":::", 0, 0);
                 VK_PipelineList << "audioconvert";
                 VK_PipelineList << "audioresample";
-                VK_PipelineList << "queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600";
+                VK_PipelineList << "queue max-size-bytes=1073741824 max-size-time=10000000000 max-size-buffers=1000";
                 VK_PipelineList << "mix.";
             #endif
 
@@ -2215,6 +2221,7 @@ void QvkMainWindow::slot_Start()
         VK_PipelineList << "audioconvert";
         VK_PipelineList << "audiorate";
         VK_PipelineList << "queue";
+        VK_PipelineList << "valve name=audio_valve_0 drop=false";
         VK_PipelineList << ui->comboBoxAudioCodec->currentData().toString();
         VK_PipelineList << "queue";
         VK_PipelineList << "mux.";
@@ -2276,41 +2283,8 @@ void QvkMainWindow::slot_preStop()
 }
 
 
-void QvkMainWindow::slot_Stop()
+void QvkMainWindow::finishStopUI()
 {
-    if ( vkLimitDiskFreeSpace->isStorageOK() == false ) {
-        ui->checkBoxShowInSystray->click();
-        ui->checkBoxShowInSystray->click();
-    }
-
-    if ( cancel == true ) {
-        cancel = false;
-        goto Cancel;
-    }
-
-    if ( wantRecording == true ) {
-        // wait for EOS
-        bool a = gst_element_send_event( pipeline, gst_event_new_eos() );
-        Q_UNUSED(a);
-
-        GstClockTime timeout = 5 * GST_SECOND;
-        GstMessage *msg = gst_bus_timed_pop_filtered( GST_ELEMENT_BUS (pipeline), timeout, GST_MESSAGE_EOS );
-        Q_UNUSED(msg);
-
-        GstStateChangeReturn ret ;
-        Q_UNUSED(ret);
-        ret = gst_element_set_state( pipeline, GST_STATE_PAUSED );
-        Q_UNUSED(ret);
-        ret = gst_element_set_state( pipeline, GST_STATE_READY );
-        Q_UNUSED(ret);
-        ret = gst_element_set_state( pipeline, GST_STATE_NULL );
-        Q_UNUSED(ret);
-        gst_object_unref( pipeline );
-        qDebug().noquote() << global::nameOutput << "Stop record";
-    }
-
-Cancel:
-
     wantRecording = true;
 
     qDebug().noquote() << global::nameOutput << "Free disk space at the end of the recording:" << ui->labelFreeSize->text() << "MB";
@@ -2329,39 +2303,101 @@ Cancel:
 }
 
 
+void QvkMainWindow::slot_Stop()
+{
+    if ( vkLimitDiskFreeSpace->isStorageOK() == false ) {
+        ui->checkBoxShowInSystray->click();
+        ui->checkBoxShowInSystray->click();
+    }
+
+    if ( cancel == true ) {
+        cancel = false;
+        goto Cancel;
+    }
+
+    if ( wantRecording == true && pipeline != nullptr ) {
+        // UI während des Stoppens sperren, damit nicht doppelt geklickt wird
+        ui->pushButtonStop->setEnabled( false );
+
+        GstElement *currentPipeline = pipeline;
+        pipeline = nullptr; // Sofort entkoppeln
+
+        QFuture<void> future = QtConcurrent::run([this, currentPipeline]() {
+            // 1. EOS senden
+            gst_element_send_event( currentPipeline, gst_event_new_eos() );
+
+            // 2. Auf EOS oder ERROR warten (maximal 3 Sekunden)
+            GstBus *bus = gst_element_get_bus( currentPipeline );
+            GstMessage *msg = gst_bus_timed_pop_filtered(
+                bus,
+                3 * GST_SECOND,
+                static_cast<GstMessageType>( GST_MESSAGE_EOS | GST_MESSAGE_ERROR )
+            );
+            if ( msg != nullptr ) {
+                gst_message_unref( msg );
+            }
+            gst_object_unref( bus );
+
+            // 3. Pipeline direkt auf NULL setzen (überspringt unnötige Zwischenzustände)
+            gst_element_set_state( currentPipeline, GST_STATE_NULL );
+            gst_object_unref( currentPipeline );
+
+            // 4. UI-Abschlussarbeiten wieder im Main-Thread ausführen
+            QMetaObject::invokeMethod( this, [this]() {
+                qDebug().noquote() << global::nameOutput << "Stop record";
+                finishStopUI();
+            }, Qt::QueuedConnection );
+        });
+        return; // Rest übernimmt finishStopUI()
+    }
+
+Cancel:
+    finishStopUI();
+}
+
+
 void QvkMainWindow::slot_Pause()
 {
+    if ( pipeline == nullptr ) return;
+
     if ( ui->pushButtonStart->isEnabled() == false ) {
         qDebug().noquote() << global::nameOutput << "Pause was clicked";
-        GstStateChangeReturn ret = gst_element_set_state( pipeline, GST_STATE_PAUSED );
-        if ( ret == GST_STATE_CHANGE_FAILURE )   { qDebug().noquote() << global::nameOutput << "Pause was clicked" << "GST_STATE_CHANGE_FAILURE" << "Returncode =" << ret;   } // 0
-        if ( ret == GST_STATE_CHANGE_SUCCESS )   { qDebug().noquote() << global::nameOutput << "Pause was clicked" << "GST_STATE_CHANGE_SUCCESS" << "Returncode =" << ret;   } // 1
-        if ( ret == GST_STATE_CHANGE_ASYNC )     { qDebug().noquote() << global::nameOutput << "Pause was clicked" << "GST_STATE_CHANGE_ASYNC" << "Returncode =" << ret;   }   // 2
-        if ( ret == GST_STATE_CHANGE_NO_PREROLL ){ qDebug().noquote() << global::nameOutput << "Pause was clicked" << "GST_STATE_CHANGE_NO_PREROLL" << "Returncode =" << ret; }// 3
+        pauseTimer.start();
 
-        /* wait until it's up and running or failed */
-        if (gst_element_get_state (pipeline, nullptr, nullptr, -1) == GST_STATE_CHANGE_FAILURE) {
-          g_error ("Failed to go into PAUSED state");
+        const char *valves[] = { "video_valve", "audio_valve_0" };
+        for ( const char *name : valves ) {
+            GstElement *valve = gst_bin_get_by_name( GST_BIN( pipeline ), name );
+            if ( valve != nullptr ) {
+                g_object_set( G_OBJECT( valve ), "drop", TRUE, nullptr );
+                gst_object_unref( valve );
+            }
         }
-
     }
 }
 
 
 void QvkMainWindow::slot_Continue()
 {
-    if ( ( ui->pushButtonStart->isEnabled() == false ) and ( ui->pushButtonContinue->isEnabled() == true ) ) {
-        GstStateChangeReturn ret = gst_element_set_state( pipeline, GST_STATE_PLAYING );
-        if ( ret == GST_STATE_CHANGE_FAILURE )   { qDebug().noquote() << global::nameOutput << "Continue was clicked" << "GST_STATE_CHANGE_FAILURE" << "Returncode =" << ret;   } // 0
-        if ( ret == GST_STATE_CHANGE_SUCCESS )   { qDebug().noquote() << global::nameOutput << "Continue was clicked" << "GST_STATE_CHANGE_SUCCESS" << "Returncode =" << ret;   } // 1
-        if ( ret == GST_STATE_CHANGE_ASYNC )     { qDebug().noquote() << global::nameOutput << "Continue was clicked" << "GST_STATE_CHANGE_ASYNC" << "Returncode =" << ret;   }   // 2
-        if ( ret == GST_STATE_CHANGE_NO_PREROLL ){ qDebug().noquote() << global::nameOutput << "Continue was clicked" << "GST_STATE_CHANGE_NO_PREROLL" << "Returncode =" << ret; }// 3
+    if ( pipeline == nullptr ) return;
 
-        /* wait until it's up and running or failed */
-        if (gst_element_get_state (pipeline, nullptr, nullptr, -1) == GST_STATE_CHANGE_FAILURE) {
-          g_error ("Failed to go into PLAYING state");
-        } else {
-            qDebug().noquote() << global::nameOutput << "Continue was clicked";
+    if ( ( ui->pushButtonStart->isEnabled() == false ) and ( ui->pushButtonContinue->isEnabled() == true ) ) {
+        qDebug().noquote() << global::nameOutput << "Continue was clicked";
+
+        totalPausedNs += pauseTimer.nsecsElapsed();
+        const gint64 offset = -static_cast<gint64>( totalPausedNs );
+
+        const char *valves[] = { "video_valve", "audio_valve_0" };
+        for ( const char *name : valves ) {
+            GstElement *valve = gst_bin_get_by_name( GST_BIN( pipeline ), name );
+            if ( valve != nullptr ) {
+                GstPad *srcPad = gst_element_get_static_pad( valve, "src" );
+                if ( srcPad != nullptr ) {
+                    gst_pad_set_offset( srcPad, offset );
+                    gst_object_unref( srcPad );
+                }
+                g_object_set( G_OBJECT( valve ), "drop", FALSE, nullptr );
+                gst_object_unref( valve );
+            }
         }
     }
 }

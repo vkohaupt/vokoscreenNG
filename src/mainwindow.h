@@ -56,6 +56,7 @@
 #include <QShowEvent>
 #include <QCloseEvent>
 #include <QEvent>
+#include <QElapsedTimer>
 
 #include <gst/gst.h>
 
@@ -157,6 +158,10 @@ private:
 
     QTranslator translator;
     QTranslator qtTranslator;
+
+    void finishStopUI();
+    QElapsedTimer pauseTimer;
+    qint64 totalPausedNs = 0;
 
 #ifdef Q_OS_WIN
     QvkCiscoOpenh264Controller *vkCiscoOpenh264Controller;
