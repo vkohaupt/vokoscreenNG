@@ -613,7 +613,7 @@ QvkMainWindow::QvkMainWindow(QWidget *parent) : QMainWindow(parent),
     // End Tabs
 
     // Close GUI
-//    connect( this,      SIGNAL( signal_close() ),       ui->pushButtonContinue, SLOT( click() ) );
+    connect( this,      SIGNAL( signal_close() ),       ui->pushButtonContinue, SLOT( click() ) );
     connect( this,      SIGNAL( signal_close() ),       ui->pushButtonStop,     SLOT( click() ) );
     connect( this,      SIGNAL( signal_close() ),       vkHelp,                 SLOT( slot_cleanUp() ) );
     connect( this,      SIGNAL( signal_close() ),       vkHelp->vkLocale,       SLOT( slot_cleanUp() ) );
@@ -2188,10 +2188,10 @@ void QvkMainWindow::slot_Start()
         for ( int x = 0; x < VK_getSelectedAudioDevice().count(); x++ )
         {
             #ifdef Q_OS_UNIX
-                VK_PipelineList << "pipewiresrc do-timestamp=true target-object=" + VK_getSelectedAudioDevice().at(x).section(":::", 0, 0);
+                VK_PipelineList << "pipewiresrc do-timestamp=true provide-clock=false target-object=" + VK_getSelectedAudioDevice().at(x).section(":::", 0, 0);
                 VK_PipelineList << "audioconvert";
                 VK_PipelineList << "audioresample";
-                VK_PipelineList << "queue max-size-bytes=1073741824 max-size-time=10000000000 max-size-buffers=1000";
+                VK_PipelineList << "queue max-size-buffers=0 max-size-bytes=0 max-size-time=2000000000";
                 VK_PipelineList << "mix.";
             #endif
 
@@ -2217,14 +2217,26 @@ void QvkMainWindow::slot_Start()
                 }
             #endif
         }
-        VK_PipelineList << "audiomixer name=mix";
-        VK_PipelineList << "audioconvert";
-        VK_PipelineList << "audiorate";
-        VK_PipelineList << "queue";
-        VK_PipelineList << "valve name=audio_valve_0 drop=false";
-        VK_PipelineList << ui->comboBoxAudioCodec->currentData().toString();
-        VK_PipelineList << "queue";
-        VK_PipelineList << "mux.";
+
+        #ifdef Q_OS_UNIX
+            VK_PipelineList << "audiomixer name=mix";
+            VK_PipelineList << "audioconvert";
+            VK_PipelineList << "audiorate skip-to-first=true";
+            VK_PipelineList << "queue max-size-buffers=0 max-size-bytes=0 max-size-time=2000000000";
+            VK_PipelineList << "valve name=audio_valve_0 drop=false";
+            VK_PipelineList << ui->comboBoxAudioCodec->currentData().toString();
+            VK_PipelineList << "queue max-size-buffers=0 max-size-bytes=0 max-size-time=2000000000";
+            VK_PipelineList << "mux.";
+        #endif
+        #ifdef Q_OS_WIN
+            VK_PipelineList << "audiomixer name=mix";
+            VK_PipelineList << "audioconvert";
+            VK_PipelineList << "audiorate";
+            VK_PipelineList << "queue";
+            VK_PipelineList << ui->comboBoxAudioCodec->currentData().toString();
+            VK_PipelineList << "queue";
+            VK_PipelineList << "mux.";
+        #endif
     }
 
     VK_PipelineList << VK_getMuxerOptions();
