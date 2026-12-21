@@ -1867,7 +1867,9 @@ QString QvkMainWindow::Vk_get_Videocodec_Encoder()
     QString encoder = ui->comboBoxVideoCodec->currentData().toString();
     if ( encoder == "x264enc" ) {
         QStringList list;
+#ifdef Q_OS_UNIX
         list << VK_scale();
+#endif
         list << ui->comboBoxVideoCodec->currentData().toString();
         list << "qp-min=" + QString::number( sliderX264->value() );
         list << "qp-max=" + QString::number( sliderX264->value() );
