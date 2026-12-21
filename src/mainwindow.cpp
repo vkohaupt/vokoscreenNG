@@ -2134,9 +2134,8 @@ void QvkMainWindow::slot_Start()
     }
 
     // Wartet hier die Anzahl der Sekunden die in sliderSecondWaitBeforeRecording eingestellt sind
-    QEventLoop loop;
-    QTimer::singleShot(sliderSecondWaitBeforeRecording->value() * 1000, &loop, &QEventLoop::quit);
-    loop.exec(); // Wartet hier, verarbeitet aber weiterhin GUI-Events (Klicks, Zeichnen)
+    // GUI soll blockiert bleiben
+    QThread::msleep( static_cast<unsigned long>( sliderSecondWaitBeforeRecording->value()) * 1000 );
 
     qDebug().noquote() << global::nameOutput << "SecondWaitBeforeRecording:" << sliderSecondWaitBeforeRecording->value();
     qDebug().noquote();
