@@ -5,7 +5,6 @@
 #include <QElapsedTimer>
 #include <QObject>
 #include <QImage>
-#include <QMutex>
 
 #include <gst/app/gstappsink.h>
 
@@ -52,7 +51,6 @@ private:
     GstElement *appsink = nullptr;
     
     QImage currentFrame;
-    QMutex frameMutex;
 
     // GStreamer Callback
     static GstFlowReturn onNewSample(GstAppSink *sink, gpointer userData);

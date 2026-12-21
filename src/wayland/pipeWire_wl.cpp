@@ -3,7 +3,6 @@
 
 #include <QDebug>
 #include <QImage>
-#include <QMutexLocker>
 
 #include <gst/video/video.h>
 
