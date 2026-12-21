@@ -4,7 +4,6 @@
 #include <QDebug>
 #include <QImage>
 #include <QMutexLocker>
-#include <QThread>
 
 #include <gst/video/video.h>
 

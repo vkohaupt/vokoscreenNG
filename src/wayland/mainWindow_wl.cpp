@@ -12,7 +12,6 @@
 #include <QStringList>
 #include <QStandardPaths>
 #include <QDateTime>
-#include <QThread>
 #include <QMessageBox>
 #include <QDebug>
 #include <QStyleFactory>
