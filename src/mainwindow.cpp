@@ -1880,6 +1880,7 @@ QString QvkMainWindow::Vk_get_Videocodec_Encoder()
 
     if ( encoder == "openh264enc" ) {
         QStringList list;
+        list << VK_scale();
         list << ui->comboBoxVideoCodec->currentData().toString();
         list << "qp-min=" + QString::number( sliderOpenh264->value() );
         list << "qp-max=" + QString::number( sliderOpenh264->value() );
@@ -2178,8 +2179,9 @@ void QvkMainWindow::slot_Start()
             VK_PipelineList << "audioconvert";
             VK_PipelineList << "audiorate";
             VK_PipelineList << "queue max-size-bytes=1000000 max-size-time=10000000000 max-size-buffers=1000";
+            VK_PipelineList << "valve name=audio_valve drop=false";
             VK_PipelineList << ui->comboBoxAudioCodec->currentData().toString();
-            VK_PipelineList << "queue";
+            VK_PipelineList << "queue max-size-bytes=1000000 max-size-time=10000000000 max-size-buffers=1000";
             VK_PipelineList << "mux.";
         #endif
     }
@@ -2208,13 +2210,13 @@ void QvkMainWindow::slot_Start()
                     VK_PipelineList << QString( "wasapi2src low-latency=true loopback=true device=" ).append( strReplace );
                     VK_PipelineList << "audioconvert";
                     VK_PipelineList << "audioresample";
-                    VK_PipelineList << "queue";
+                    VK_PipelineList << "queue max-size-buffers=0 max-size-bytes=0 max-size-time=2000000000";
                     VK_PipelineList << "mix.";
                 } else {
                     VK_PipelineList << QString( "wasapi2src low-latency=true device=" ).append( strReplace );
                     VK_PipelineList << "audioconvert";
                     VK_PipelineList << "audioresample";
-                    VK_PipelineList << "queue";
+                    VK_PipelineList << "queue max-size-buffers=0 max-size-bytes=0 max-size-time=2000000000";
                     VK_PipelineList << "mix.";
                 }
             #endif
@@ -2234,9 +2236,10 @@ void QvkMainWindow::slot_Start()
             VK_PipelineList << "audiomixer name=mix";
             VK_PipelineList << "audioconvert";
             VK_PipelineList << "audiorate";
-            VK_PipelineList << "queue";
+            VK_PipelineList << "queue max-size-buffers=0 max-size-bytes=0 max-size-time=2000000000";
+            VK_PipelineList << "valve name=audio_valve drop=false";
             VK_PipelineList << ui->comboBoxAudioCodec->currentData().toString();
-            VK_PipelineList << "queue";
+            VK_PipelineList << "queue max-size-buffers=0 max-size-bytes=0 max-size-time=2000000000";
             VK_PipelineList << "mux.";
         #endif
     }
@@ -2266,6 +2269,15 @@ void QvkMainWindow::slot_Start()
     const gchar *line = byteArray.constData();
     GError *error = nullptr;
     pipeline = gst_parse_launch( line, &error );
+    if ( error != nullptr ) {
+        qDebug().noquote() << global::nameOutput << "GStreamer parse error:" << error->message;
+        g_error_free( error );
+        if ( pipeline != nullptr ) {
+            gst_object_unref( pipeline );
+            pipeline = nullptr;
+        }
+        return;
+    }
 
     // Start playing
     GstStateChangeReturn ret = gst_element_set_state( pipeline, GST_STATE_PLAYING );
@@ -2276,7 +2288,9 @@ void QvkMainWindow::slot_Start()
     if ( ret == GST_STATE_CHANGE_FAILURE )
     {
         qDebug().noquote() << global::name << "Unable to set the pipeline to the playing state.";
+        gst_element_set_state( pipeline, GST_STATE_NULL ); // Gibt bereits geöffnete Geräte/Dateien sauber frei
         gst_object_unref( pipeline );
+        pipeline = nullptr;
         return;
     }
 
