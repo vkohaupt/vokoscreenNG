@@ -2141,7 +2141,7 @@ void QvkMainWindow::slot_Start()
     VK_PipelineList << "videoconvert";
     VK_PipelineList << "videorate";
     VK_PipelineList << "queue max-size-buffers=0 max-size-bytes=0 max-size-time=2000000000";
-    VK_PipelineList << "valve name=video_valve drop=false"; // <--- HINZUFÜGEN
+    VK_PipelineList << "valve name=video_valve drop=false";
     VK_PipelineList << Vk_get_Videocodec_Encoder();
 
     // Only if one or more audiodevice is selected
@@ -2348,7 +2348,7 @@ void QvkMainWindow::slot_Stop()
         ui->pushButtonStop->setEnabled( false );
 
         GstElement *currentPipeline = pipeline;
-        pipeline = nullptr; // Sofort entkoppeln
+        pipeline = nullptr;
 
         QFuture<void> future = QtConcurrent::run([this, currentPipeline]() {
             // 1. EOS senden
