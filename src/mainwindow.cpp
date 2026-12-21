@@ -2399,7 +2399,12 @@ void QvkMainWindow::slot_Pause()
 
     if ( ui->pushButtonStart->isEnabled() == false ) {
         qDebug().noquote() << global::nameOutput << "Pause was clicked";
-        pauseTimer.start();
+
+        GstClock *clock = gst_element_get_clock( pipeline );
+        if ( clock != nullptr ) {
+            pauseStartTime = gst_clock_get_time( clock );
+            gst_object_unref( clock );
+        }
 
         const char *valves[] = { "video_valve", "audio_valve" };
         for ( const char *name : valves ) {
@@ -2420,7 +2425,18 @@ void QvkMainWindow::slot_Continue()
     if ( ( ui->pushButtonStart->isEnabled() == false ) and ( ui->pushButtonContinue->isEnabled() == true ) ) {
         qDebug().noquote() << global::nameOutput << "Continue was clicked";
 
-        totalPausedNs += pauseTimer.nsecsElapsed();
+        if ( GST_CLOCK_TIME_IS_VALID( pauseStartTime ) ) {
+            GstClock *clock = gst_element_get_clock( pipeline );
+            if ( clock != nullptr ) {
+                GstClockTime now = gst_clock_get_time( clock );
+                if ( now > pauseStartTime ) {
+                    totalPausedNs += ( now - pauseStartTime );
+                }
+                gst_object_unref( clock );
+            }
+            pauseStartTime = GST_CLOCK_TIME_NONE;
+        }
+
         const gint64 offset = -static_cast<gint64>( totalPausedNs );
 
         const char *valves[] = { "video_valve", "audio_valve" };
