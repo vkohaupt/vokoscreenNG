@@ -2133,7 +2133,11 @@ void QvkMainWindow::slot_Start()
         setWindowState( Qt::WindowMinimized );
     }
 
-    QThread::msleep( static_cast<unsigned long>( sliderSecondWaitBeforeRecording->value()) * 1000 );
+    // Wartet hier die Anzahl der Sekunden die in sliderSecondWaitBeforeRecording eingestellt sind
+    QEventLoop loop;
+    QTimer::singleShot(sliderSecondWaitBeforeRecording->value() * 1000, &loop, &QEventLoop::quit);
+    loop.exec(); // Wartet hier, verarbeitet aber weiterhin GUI-Events (Klicks, Zeichnen)
+
     qDebug().noquote() << global::nameOutput << "SecondWaitBeforeRecording:" << sliderSecondWaitBeforeRecording->value();
     qDebug().noquote();
 
@@ -2321,7 +2325,10 @@ void QvkMainWindow::finishStopUI()
 
     if ( ui->radioButtonScreencastArea->isChecked() == true ) {
         // We wait one second and then show the button inside the frame.
-        QThread::msleep( 1000 );
+        QEventLoop loop;
+        QTimer::singleShot(1000, &loop, &QEventLoop::quit);
+        loop.exec(); // Wartet hier, verarbeitet aber weiterhin GUI-Events (Klicks, Zeichnen)
+
         vkRegionChoise->recordMode( false );
         vkRegionChoise->repaint();
         vkRegionChoise->update();
