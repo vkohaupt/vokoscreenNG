@@ -2158,7 +2158,7 @@ void QvkMainWindow::slot_Start()
             VK_PipelineList << "audiorate skip-to-first=true";
             VK_PipelineList << "audio/x-raw, channels=2";
             VK_PipelineList << "queue max-size-buffers=0 max-size-bytes=0 max-size-time=2000000000";
-            VK_PipelineList << "valve name=audio_valve_0 drop=false";
+            VK_PipelineList << "valve name=audio_valve drop=false";
             VK_PipelineList << ui->comboBoxAudioCodec->currentData().toString();
             VK_PipelineList << "queue max-size-buffers=0 max-size-bytes=0 max-size-time=2000000000";
             VK_PipelineList << "mux.";
@@ -2225,7 +2225,7 @@ void QvkMainWindow::slot_Start()
             VK_PipelineList << "audioconvert";
             VK_PipelineList << "audiorate skip-to-first=true";
             VK_PipelineList << "queue max-size-buffers=0 max-size-bytes=0 max-size-time=2000000000";
-            VK_PipelineList << "valve name=audio_valve_0 drop=false";
+            VK_PipelineList << "valve name=audio_valve drop=false";
             VK_PipelineList << ui->comboBoxAudioCodec->currentData().toString();
             VK_PipelineList << "queue max-size-buffers=0 max-size-bytes=0 max-size-time=2000000000";
             VK_PipelineList << "mux.";
@@ -2378,7 +2378,7 @@ void QvkMainWindow::slot_Pause()
         qDebug().noquote() << global::nameOutput << "Pause was clicked";
         pauseTimer.start();
 
-        const char *valves[] = { "video_valve", "audio_valve_0" };
+        const char *valves[] = { "video_valve", "audio_valve" };
         for ( const char *name : valves ) {
             GstElement *valve = gst_bin_get_by_name( GST_BIN( pipeline ), name );
             if ( valve != nullptr ) {
@@ -2400,7 +2400,7 @@ void QvkMainWindow::slot_Continue()
         totalPausedNs += pauseTimer.nsecsElapsed();
         const gint64 offset = -static_cast<gint64>( totalPausedNs );
 
-        const char *valves[] = { "video_valve", "audio_valve_0" };
+        const char *valves[] = { "video_valve", "audio_valve" };
         for ( const char *name : valves ) {
             GstElement *valve = gst_bin_get_by_name( GST_BIN( pipeline ), name );
             if ( valve != nullptr ) {
