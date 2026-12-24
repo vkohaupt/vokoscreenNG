@@ -34,7 +34,7 @@ jobs:
           cat << 'EOF' > ci-manifest.yml
           app-id: com.github.vkohaupt.vokoscreenNG
           runtime: org.kde.Platform
-          runtime-version: 6.11
+          runtime-version: '6.11'
           sdk: org.kde.Sdk
           base: io.qt.qtwebengine.BaseApp
           base-version: '6.11'
@@ -65,7 +65,7 @@ jobs:
               buildsystem: meson
               sources:
                 - type: archive
-                  url: https://freedesktop.org
+                  url: https://gstreamer.freedesktop.org/src/gst-plugins-good/gst-plugins-good-1.26.11.tar.xz
                   sha256: 001deb0876d5d743cd3448abf74a27adec3fd850012fcb1b00994861bd6c1145
 
             - name: openh264
@@ -82,7 +82,7 @@ jobs:
               buildsystem: meson
               sources:
                 - type: archive
-                  url: https://freedesktop.org
+                  url: https://gstreamer.freedesktop.org/src/gst-plugins-bad/gst-plugins-bad-1.26.11.tar.xz
                   sha256: 110fb82795f0e569b1e27b12ab9699d35c7762e1ff4db95335d6ac8d1442af3d
 
             - name: vokoscreenNG
