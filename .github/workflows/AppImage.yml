@@ -1,4 +1,4 @@
-name: Build vokoscreenNG AppImage (openSUSE Leap 16.0)
+name: Build AppImage
 
 on:
   push:
