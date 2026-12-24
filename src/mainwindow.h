@@ -114,7 +114,6 @@ private:
     QString VK_getCapsFilter();
     QString VK_getMuxerOptions();
     QString Vk_get_Videocodec_Encoder();
-    QString VK_scale();
 
     QFileSystemWatcher *videoFileSystemWatcher;
 

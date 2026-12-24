@@ -1755,72 +1755,6 @@ QString QvkMainWindow::VK_getCapsFilter()
    return QString( stringList.join( "" ) );
 }
 
-/*
- * For my better understanding is this comment in german.
- *
- * Einige encoder, wie z.b x264, benötigen zum encodieren gerade Werte.
- * Laut Dokumentation wird videoscale nur angewandt wenn sich die Quellauflösung zur Zielauflösung unterscheidet.
- * Wird ein Bereich oder ein Fenster aufgenommen das ungerade Werte enthält wird diese mittels videoscale korrigiert.
- * Für das Aufnehmen in einer Virtuellen Maschine die in einem Fenster läuft, wird die Vollbildaufnahme ebenfalls korrigiert.
- */
-QString QvkMainWindow::VK_scale()
-{
-    QString value = "";
-    int modulo = 2;
-
-    if ( ui->radioButtonScreencastFullscreen->isChecked() == true ) {
-        int width = get_width_From_Screen().toInt();
-        int height = get_height_From_Screen().toInt();
-
-        if ( ( get_width_From_Screen().toInt() % modulo ) > 0 ) {
-            width = get_width_From_Screen().toInt() - ( get_width_From_Screen().toInt() % modulo ) + modulo;
-        }
-
-        if ( ( get_height_From_Screen().toInt() % modulo ) > 0 ) {
-            height = get_height_From_Screen().toInt() - ( get_height_From_Screen().toInt() % modulo ) + modulo;
-        }
-
-        value = "videoscale ! video/x-raw, width=" + QString::number( width ) + ", height=" + QString::number( height ) + " !";
-    }
-
-    if ( ui->radioButtonScreencastArea->isChecked() == true ) {
-        int width = (int)vkRegionChoise->getWidth();
-        int height = (int)vkRegionChoise->getHeight();
-
-        if ( ( (int)vkRegionChoise->getWidth() % modulo ) > 0 ) {
-            width = (int)vkRegionChoise->getWidth() - ( (int)vkRegionChoise->getWidth() % modulo ) + modulo;
-        }
-
-        if ( ( (int)vkRegionChoise->getHeight() % modulo ) > 0 ) {
-            height = (int)vkRegionChoise->getHeight() - ( (int)vkRegionChoise->getHeight() % modulo ) + modulo;
-        }
-
-        value = "videoscale ! video/x-raw, width=" + QString::number( width ) + ", height=" + QString::number( height )  + " !";
-    }
-
-#ifdef Q_OS_UNIX
-    if ( ui->radioButtonScreencastWindow->isChecked() == true ) {
-        int modulo = 2;
-        QRectF rect = vkWinInfo->windowGeometryWithoutFrame( vkWinInfo->getWinID() );
-
-        int width = (int)rect.width();
-        int height = (int)rect.height();
-
-        if ( ( width % modulo ) > 0 ) {
-            width = width - ( width % modulo );
-        }
-
-        if ( ( height % modulo ) > 0 ) {
-            height = height - ( height % modulo );
-        }
-
-        value = "videoscale ! video/x-raw, width=" + QString::number( width ) + ", height=" + QString::number( height )  + " !";
-    }
-#endif
-
-    return value;
-}
-
 
 void QvkMainWindow::VK_gst_Elements_available()
 {
@@ -1867,7 +1801,6 @@ QString QvkMainWindow::Vk_get_Videocodec_Encoder()
     QString encoder = ui->comboBoxVideoCodec->currentData().toString();
     if ( encoder == "x264enc" ) {
         QStringList list;
-        list << VK_scale();
         list << ui->comboBoxVideoCodec->currentData().toString();
         list << "qp-min=" + QString::number( sliderX264->value() );
         list << "qp-max=" + QString::number( sliderX264->value() );
@@ -1880,9 +1813,6 @@ QString QvkMainWindow::Vk_get_Videocodec_Encoder()
 
     if ( encoder == "openh264enc" ) {
         QStringList list;
-#ifdef Q_OS_UNIX
-        list << VK_scale();
-#endif
         list << ui->comboBoxVideoCodec->currentData().toString();
         list << "qp-min=" + QString::number( sliderOpenh264->value() );
         list << "qp-max=" + QString::number( sliderOpenh264->value() );
@@ -2147,6 +2077,7 @@ void QvkMainWindow::slot_Start()
     VK_PipelineList << "videorate";
     VK_PipelineList << "queue max-size-buffers=0 max-size-bytes=0 max-size-time=2000000000";
     VK_PipelineList << "valve name=video_valve drop=false";
+    VK_PipelineList << "videoscale";
     VK_PipelineList << Vk_get_Videocodec_Encoder();
 
     // Only if one or more audiodevice is selected
