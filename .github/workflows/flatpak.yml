@@ -69,12 +69,14 @@ jobs:
                   sha256: 001deb0876d5d743cd3448abf74a27adec3fd850012fcb1b00994861bd6c1145
 
             - name: openh264
-              buildsystem: meson
-              sources:
-                - type: git
-                  url: https://github.com
-                  tag: v2.7.0
-                  commit: 1bca62311e447fd9c39fc93de2c4b96cd5ce971c
+               buildsystem: meson
+               sources:
+                 - type: git
+                   url: https://github.com/cisco/openh264.git
+                   tag: v2.7.0
+                   commit: 1bca62311e447fd9c39fc93de2c4b96cd5ce971c
+                   x-checker-data:
+                   type: passthrough # Sagt dem Bot: "Nur durchreichen, nicht automatisch updaten!"
 
             - name: gstreamer-plugins-bad
               buildsystem: meson
