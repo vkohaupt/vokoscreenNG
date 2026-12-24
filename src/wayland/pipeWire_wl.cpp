@@ -54,6 +54,22 @@ GstBusSyncReply PipeWire_wl::call_bus_message(GstBus *bus, GstMessage *message, 
     return GST_BUS_PASS;
 }
 
+/*
+ximagesrc display-name=:0 do-timestamp=true use-damage=false show-pointer=true startx=0 starty=0 endx=1919 endy=1079 \
+        ! video/x-raw, framerate=25/1 \
+        ! videoconvert \
+        ! videorate \
+        ! queue max-size-buffers=0 max-size-bytes=0 max-size-time=2000000000 \
+        ! valve name=video_valve drop=false \
+        ! videoscale \
+        ! video/x-raw, width=1920, height=1080 \
+        ! openh264enc qp-min=23 qp-max=23 usage-type=camera complexity=low multi-thread=0 slice-mode=auto \
+        ! h264parse \
+        ! queue max-size-buffers=0 max-size-bytes=0 max-size-time=2000000000 \
+        ! mux. \
+
+
+*/
 
 bool PipeWire_wl::startStream(const Data &m_data)
 {
@@ -68,6 +84,10 @@ bool PipeWire_wl::startStream(const Data &m_data)
                   .arg(m_data.vk_fd, m_data.vk_path, m_data.keepaliveTime);
     stringList << "videoconvert";
     stringList << "videorate";
+    // videoscale: // Bei gleichen Abmaßen von X und Y wird das Bild durchgereicht,
+    // bei ungeraden auf gerade Zahlen angepasst.
+    // Zudem können Player damit besser umgehen und es erscheinen auch keine farbige Ränder
+    stringList << "videoscale";
     stringList << "queue max-size-buffers=0 max-size-time=2000000000 max-size-bytes=0";
     stringList << QString("video/x-raw, framerate=%1/1").arg(m_data.framerate);
 
