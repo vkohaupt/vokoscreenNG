@@ -256,7 +256,7 @@ int main(int argc, char *argv[])
 #endif
 
     gst_init (&argc, &argv);
-    // GStreamer Melungen beim überstreichen der Fensterleiste unterdrücken
+    // GStreamer Meldungen beim überstreichen der Fensterleiste unterdrücken
     g_log_set_handler("GStreamer",
                       (GLogLevelFlags)(G_LOG_LEVEL_CRITICAL | G_LOG_FLAG_FATAL | G_LOG_FLAG_RECURSION),
                       custom_gst_log_handler,
