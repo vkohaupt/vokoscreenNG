@@ -1,0 +1,110 @@
+name: Build Flatpak on Commit
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:kde-6.11
+      options: --privileged
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Erstelle vokoscreenNG.appdata.xml für CI-Build
+        run: |
+          cat << 'EOF' > vokoscreenNG.appdata.xml
+          <?xml version="1.0" encoding="UTF-8"?>
+          <component type="desktop-application">
+            <id>com.github.vkohaupt.vokoscreenNG</id>
+            <metadata_license>CC0-1.0</metadata_license>
+            <project_license>GPL-2.0+</project_license>
+            <name>vokoscreenNG</name>
+            <summary>Screencast creator</summary>
+            <description><p>vokoscreenNG is a user friendly screencast creator.</p></description>
+            <launchable type="desktop-id">vokoscreenNG.desktop</launchable>
+          </component>
+          EOF
+
+      - name: Erstelle Flatpak-Manifest für CI-Build
+        run: |
+          cat << 'EOF' > ci-manifest.yml
+          app-id: com.github.vkohaupt.vokoscreenNG
+          runtime: org.kde.Platform
+          runtime-version: 6.11
+          sdk: org.kde.Sdk
+          base: io.qt.qtwebengine.BaseApp
+          base-version: '6.11'
+          command: vokoscreenNG
+          rename-desktop-file: vokoscreenNG.desktop
+          rename-appdata-file: vokoscreenNG.appdata.xml
+          rename-icon: vokoscreenNG
+          cleanup-commands:
+            - /app/cleanup-BaseApp.sh
+          finish-args:
+            - --device=all
+            - --share=ipc
+            - --share=network
+            - --socket=wayland
+            - --socket=fallback-x11
+            - --socket=pulseaudio
+            - --filesystem=home
+            - --filesystem=/media
+            - --filesystem=/run/media
+            - --filesystem=/mnt
+            - --talk-name=org.kde.StatusNotifierWatcher
+            - --filesystem=xdg-run/pipewire-0
+            - --env=QTWEBENGINEPROCESS_PATH=/app/bin/QtWebEngineProcess
+            - --env=GST_PLUGIN_FEATURE_RANK=openh264dec:MAX
+
+          modules:
+            - name: gstreamer-plugins-good
+              buildsystem: meson
+              sources:
+                - type: archive
+                  url: https://freedesktop.org
+                  sha256: 001deb0876d5d743cd3448abf74a27adec3fd850012fcb1b00994861bd6c1145
+
+            - name: openh264
+              buildsystem: meson
+              sources:
+                - type: git
+                  url: https://github.com
+                  tag: v2.7.0
+                  commit: 1bca62311e447fd9c39fc93de2c4b96cd5ce971c
+
+            - name: gstreamer-plugins-bad
+              buildsystem: meson
+              sources:
+                - type: archive
+                  url: https://freedesktop.org
+                  sha256: 110fb82795f0e569b1e27b12ab9699d35c7762e1ff4db95335d6ac8d1442af3d
+
+            - name: vokoscreenNG
+              buildsystem: qmake
+              subdir: src
+              build-options:
+                env:
+                  QMAKEPATH: /app
+              config-opts:
+                - QMAKE_INCDIR+=/app/include/QtWebEngine
+                - QMAKE_INCDIR+=/app/include/QtWebEngineCore
+                - QMAKE_INCDIR+=/app/include/QtWebEngineWidgets
+              post-install:
+                - install -Dm755 vokoscreenNG ${FLATPAK_DEST}/bin/vokoscreenNG
+                - install -Dm644 applications/vokoscreenNG.png ${FLATPAK_DEST}/share/icons/hicolor/256x256/apps/vokoscreenNG.png
+                - install -Dm644 applications/vokoscreenNG.desktop ${FLATPAK_DEST}/share/applications/vokoscreenNG.desktop
+                - install -Dm644 ../vokoscreenNG.appdata.xml ${FLATPAK_DEST}/share/metainfo/vokoscreenNG.appdata.xml
+              sources:
+                - type: dir
+                  path: .
+          EOF
+
+      - name: Build vokoscreenNG Flatpak
+        uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          bundle: vokoscreenNG.flatpak
+          manifest-path: ci-manifest.yml
