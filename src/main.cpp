@@ -256,7 +256,8 @@ int main(int argc, char *argv[])
 #endif
 
     gst_init (&argc, &argv);
-    // GStreamer Meldungen beim überstreichen der Fensterleiste unterdrücken
+    // Wenn man die Icons der Fensterleiste vom Desktop mit der Maus überstreicht kommen Meldungen.
+    // Diese werden hiermit unterdrückt.
     g_log_set_handler("GStreamer",
                       (GLogLevelFlags)(G_LOG_LEVEL_CRITICAL | G_LOG_FLAG_FATAL | G_LOG_FLAG_RECURSION),
                       custom_gst_log_handler,
