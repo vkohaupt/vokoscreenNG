@@ -706,6 +706,9 @@ void QvkRegionChoise::keyPressEvent( QKeyEvent * event )
 
     repaint();
     update();
+    if (is_compositeEnabled() == true){
+        setMask(m_pixmap.mask());
+    }
 }
 
 
