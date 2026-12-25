@@ -279,7 +279,7 @@ void PipeWire_wl::stopStream()
         // Wichtig: Falls pausiert, muss die Pipeline laufen, damit EOS durchfließen kann
         gst_element_set_state(pipeline, GST_STATE_PLAYING);
     }
-
+/*
     // Hilfsfunktion (Lambda), die das EOS direkt in den Datenstrom hinter die Live-Source schiebt
     auto sendEosToSrcPad = [this](const char* srcName) {
         GstElement *src = gst_bin_get_by_name(GST_BIN(pipeline), srcName);
@@ -301,6 +301,43 @@ void PipeWire_wl::stopStream()
         QString id = audioStringList.at(x).section(":::", 0, 0);
         sendEosToSrcPad(QString("audio_src_%1").arg(id).toLatin1());
     }
+*/
+    // Hilfsfunktion (Lambda), die die Live-Source sauber beendet und EOS downstream schickt
+     auto sendEosToSrcPad = [this](const char* srcName) {
+         GstElement *src = gst_bin_get_by_name(GST_BIN(pipeline), srcName);
+         if (src) {
+             GstPad *srcpad = gst_element_get_static_pad(src, "src");
+             if (srcpad) {
+                 GstPad *peer = gst_pad_get_peer(srcpad);
+
+                 qDebug().noquote() << global::nameOutput << "Stoppe Source und sende EOS hinter:" << srcName;
+
+                 // 1. Source hart stoppen (trennt bei pipewiresrc sofort die PipeWire-Loop,
+                 //    sodass keine weiteren Frames mehr nachgeschoben werden)
+                 gst_element_set_state(src, GST_STATE_NULL);
+
+                 // 2. EOS an das nachfolgende Sink-Pad senden (korrekte GStreamer-Richtung!),
+                 //    damit Queue, Encoder und Muxer die Datei sauber finalisieren
+                 if (peer) {
+                     gst_pad_send_event(peer, gst_event_new_eos());
+                     gst_object_unref(peer);
+                 }
+
+                 gst_object_unref(srcpad);
+             }
+             gst_object_unref(src);
+         }
+     };
+
+     // Beide Sources (Video & Audio) beenden, damit der Muxer sauber abschließen kann
+     sendEosToSrcPad("screen_src");
+
+     for (int x = 0; x < audioStringList.count(); x++) {
+         QString id = audioStringList.at(x).section(":::", 0, 0);
+         sendEosToSrcPad(QString("audio_src_%1").arg(id).toLatin1().constData());
+     }
+
+
 }
 
 
