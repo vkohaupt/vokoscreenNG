@@ -65,8 +65,10 @@ jobs:
               buildsystem: meson
               sources:
                 - type: archive
-                  url: https://gstreamer.freedesktop.org/src/gst-plugins-good/gst-plugins-good-1.26.11.tar.xz
-                  sha256: 001deb0876d5d743cd3448abf74a27adec3fd850012fcb1b00994861bd6c1145
+                  # url: https://gstreamer.freedesktop.org/src/gst-plugins-good/gst-plugins-good-1.26.11.tar.xz
+                  # sha256: 001deb0876d5d743cd3448abf74a27adec3fd850012fcb1b00994861bd6c1145
+                  url: https://gstreamer.freedesktop.org/src/gst-plugins-good/gst-plugins-good-1.28.10.tar.xz
+                  sha256: 1d5b4eadb355abebc73007431040802697331f50800b301369dcdbe1435ecd80
 
             - name: openh264
               buildsystem: meson
@@ -80,10 +82,14 @@ jobs:
 
             - name: gstreamer-plugins-bad
               buildsystem: meson
+              config-opts:
+                - -Dopenh264=enabled
               sources:
                 - type: archive
-                  url: https://gstreamer.freedesktop.org/src/gst-plugins-bad/gst-plugins-bad-1.26.11.tar.xz
-                  sha256: 110fb82795f0e569b1e27b12ab9699d35c7762e1ff4db95335d6ac8d1442af3d
+                  # url: https://gstreamer.freedesktop.org/src/gst-plugins-bad/gst-plugins-bad-1.26.11.tar.xz
+                  # sha256: 110fb82795f0e569b1e27b12ab9699d35c7762e1ff4db95335d6ac8d1442af3d
+                  url: https://gstreamer.freedesktop.org/src/gst-plugins-bad/gst-plugins-bad-1.28.10.tar.xz
+                  sha256: d1f977b31a955f2e4056bf76e4140aedb6514dd4ac6cf827677053b6778b37ae
 
             - name: layer-shell-qt
               buildsystem: cmake
