@@ -61,6 +61,28 @@ jobs:
             - --env=GST_PLUGIN_FEATURE_RANK=openh264dec:MAX
 
           modules:
+            - name: gstreamer
+              buildsystem: meson
+              config-opts:
+                - -Dtests=disabled
+                - -Dexamples=disabled
+                - -Ddoc=disabled
+              sources:
+                - type: archive
+                  url: https://gstreamer.freedesktop.org/src/gstreamer/gstreamer-1.28.10.tar.xz
+                  sha256: 041320e1889a998af84084546dbc4028d977727c4b9e247e67b6716dc0e597f8
+
+            - name: gst-plugins-base
+              buildsystem: meson
+              config-opts:
+                - -Dtests=disabled
+                - -Dexamples=disabled
+                - -Ddoc=disabled
+              sources:
+                - type: archive
+                  url: https://gstreamer.freedesktop.org/src/gst-plugins-base/gst-plugins-base-1.28.10.tar.xz
+                  sha256: b8794b37bf24ab961444a32e4584d80718ef46f6172b5894a1cff472703520ab
+
             - name: gstreamer-plugins-good
               buildsystem: meson
               sources:
