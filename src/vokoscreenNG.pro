@@ -85,6 +85,7 @@ unix:PKGCONFIG += gstreamer-video-1.0
 unix:PKGCONFIG += gstreamer-wayland-1.0
 unix:PKGCONFIG += gstreamer-pbutils-1.0
 unix:PKGCONFIG += glib-2.0
+unix:PKGCONFIG += gstreamer-allocators-1.0
 
 # GStreamer Windows
 win32:RC_ICONS = vokoscreenNG.ico
