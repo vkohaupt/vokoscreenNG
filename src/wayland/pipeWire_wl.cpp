@@ -301,7 +301,7 @@ void PipeWire_wl::stopStream()
         QString id = audioStringList.at(x).section(":::", 0, 0);
         sendEosToSrcPad(QString("audio_src_%1").arg(id).toLatin1());
     }
-*/
+///////////////////////////////
     // Hilfsfunktion (Lambda), die die Live-Source sauber beendet und EOS downstream schickt
      auto sendEosToSrcPad = [this](const char* srcName) {
          GstElement *src = gst_bin_get_by_name(GST_BIN(pipeline), srcName);
@@ -328,15 +328,41 @@ void PipeWire_wl::stopStream()
              gst_object_unref(src);
          }
      };
+*/
 
-     // Beide Sources (Video & Audio) beenden, damit der Muxer sauber abschließen kann
-     sendEosToSrcPad("screen_src");
+    auto sendEosToSrcPad = [this](const char* srcName) {
+        GstElement *src = gst_bin_get_by_name(GST_BIN(pipeline), srcName);
+        if (src) {
+            GstPad *srcpad = gst_element_get_static_pad(src, "src");
+            if (srcpad) {
+                GstPad *peer = gst_pad_get_peer(srcpad);
 
-     for (int x = 0; x < audioStringList.count(); x++) {
-         QString id = audioStringList.at(x).section(":::", 0, 0);
-         sendEosToSrcPad(QString("audio_src_%1").arg(id).toLatin1().constData());
-     }
+                qDebug().noquote() << global::nameOutput << "Sende EOS an Peer und stoppe Source:" << srcName;
 
+                // 1. ZUERST EOS in das nachfolgende Sink-Pad (videoconvert0:sink) schicken,
+                //    solange das Pad noch aktiv und nicht flushing ist!
+                if (peer) {
+                    gst_pad_send_event(peer, gst_event_new_eos());
+                    gst_object_unref(peer);
+                }
+
+                // 2. DANACH die Live-Source (pipewiresrc) auf NULL setzen,
+                //    damit sie keine weiteren Frames mehr nachschieben kann
+                gst_element_set_state(src, GST_STATE_NULL);
+
+                gst_object_unref(srcpad);
+            }
+            gst_object_unref(src);
+        }
+    };
+
+    // Beide Sources (Video & Audio) beenden, damit der Muxer sauber abschließen kann
+    sendEosToSrcPad("screen_src");
+
+    for (int x = 0; x < audioStringList.count(); x++) {
+        QString id = audioStringList.at(x).section(":::", 0, 0);
+        sendEosToSrcPad(QString("audio_src_%1").arg(id).toLatin1().constData());
+    }
 
 }
 
