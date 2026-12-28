@@ -405,9 +405,9 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
 
     vkLicenses = new QvkLicenses( ui->pushButtonLicense );
     vkImageFromTabs_wl = new QvkImageFromTabs_wl(ui);
-    vkHelpBrowser_wl = new QvkHelpBrowser_wl();
-    vkHelpBrowser_wl->set_GuiUi(ui);
-    vkHelpBrowser_wl->set_init();
+//    vkHelpBrowser_wl = new QvkHelpBrowser_wl();
+//    vkHelpBrowser_wl->set_GuiUi(ui);
+//    vkHelpBrowser_wl->set_init();
 
     // Misc
     videoFileSystemWatcher = new QFileSystemWatcher();
@@ -743,7 +743,7 @@ void QvkMainWindow_wl::closeEvent( QCloseEvent *event )
     }
 
     vkSystray->deleteLater();
-    vkHelpBrowser_wl->deleteLater();
+//    vkHelpBrowser_wl->deleteLater();
 
     // Audio Levelmeter ausschalten da das Programm zum Schluß hin sonst abstürtzt.
     QList<QToolButton *> list = ui->scrollAreaAudioDevice->findChildren<QToolButton *>();
