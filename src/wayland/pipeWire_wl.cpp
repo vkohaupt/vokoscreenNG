@@ -118,13 +118,21 @@ bool PipeWire_wl::startStream(const Data &m_data)
     if (m_data.audioDevices.count() > 1) {
         for(int x = 0; x < m_data.audioDevices.count(); x++){
             QString id = m_data.audioDevices.at(x).section(":::", 0, 0);
-            stringList << QString("pipewiresrc name=audio_src_%1 do-timestamp=true target-object=%1").arg(id);
+/*            stringList << QString("pipewiresrc name=audio_src_%1 do-timestamp=true target-object=%1").arg(id);
             stringList << "audioconvert";
             stringList << "audioresample";
             stringList << "audio/x-raw, rate=48000, channels=2"; // NEU: Einheitliche 48kHz vor dem Mixer
             stringList << "queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600";
             stringList << "mix.";
+*/
+            stringList << QString("pipewiresrc name=audio_src_%1 do-timestamp=true provide-clock=false target-object=%1").arg(id);
+            stringList << "audioconvert";
+            stringList << "audioresample";
+            stringList << "queue max-size-buffers=0 max-size-bytes=0 max-size-time=2000000000";
+            stringList << "mix.";
+
         }
+/*
         stringList << "audiomixer name=mix";
         stringList << "audioconvert";
         stringList << "audiorate name=audiorate_mix";
@@ -133,6 +141,16 @@ bool PipeWire_wl::startStream(const Data &m_data)
         stringList << m_data.audioEncoder;
         stringList << "queue max-size-buffers=0 max-size-time=0 max-size-bytes=104857600";
         stringList << "mux.";
+*/
+        stringList << "audiomixer name=mix";
+        stringList << "audioconvert";
+        stringList << "audiorate name=audiorate_mix skip-to-first=true";
+        stringList << "queue max-size-buffers=0 max-size-bytes=0 max-size-time=2000000000";
+        stringList << "valve name=audio_valve drop=false";
+        stringList << m_data.audioEncoder;
+        stringList << "queue max-size-buffers=0 max-size-bytes=0 max-size-time=2000000000";
+        stringList << "mux.";
+
     }
 
     stringList << "matroskamux name=mux";
