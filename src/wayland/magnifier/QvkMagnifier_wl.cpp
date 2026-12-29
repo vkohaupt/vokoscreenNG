@@ -23,9 +23,9 @@ QvkMagnifier_wl::QvkMagnifier_wl(QWidget *parent)
     winId(); // Erzwingt die Erstellung des QWindow-Handles vor dem Anzeigen
     mouse_x = 300;
     mouse_y = 300;
-    circle = 100;
+    circle = 200;
     b_c_m = 10;// b_c_m = between_circle_margin Abstand zwischen circle und Lupe
-    circlePen.setColor(QColor(0, 0, 255, 10));
+    circlePen.setColor(QColor(0, 0, 255, 1)); // Vierter Wert muß mindestens 1 haben
     circlePen.setWidth(circle - 3);
     magnifierPen.setColor(Qt::gray);
     magnifierPen.setWidth(2);
