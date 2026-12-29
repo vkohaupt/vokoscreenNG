@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>845</width>
+    <width>935</width>
     <height>566</height>
    </rect>
   </property>
@@ -581,7 +581,7 @@
                       <rect>
                        <x>0</x>
                        <y>0</y>
-                       <width>404</width>
+                       <width>494</width>
                        <height>111</height>
                       </rect>
                      </property>
@@ -1067,6 +1067,10 @@ border: 1px solid #2196F3;
 QPushButton:hover {
    border: 2px solid #0078d7; /* Hebt den Rahmen farblich hervor */
    background-color: #e5f1fb;
+}
+QPushButton::pressed {
+    background-color: lightgray;
+    color: black;
 }
 </string>
                 </property>
@@ -2560,7 +2564,7 @@ QPushButton:hover {
                   <rect>
                    <x>0</x>
                    <y>0</y>
-                   <width>411</width>
+                   <width>501</width>
                    <height>422</height>
                   </rect>
                  </property>
@@ -6778,7 +6782,7 @@ QPushButton:hover {
  </resources>
  <connections/>
  <buttongroups>
-  <buttongroup name="buttonGroup"/>
   <buttongroup name="buttonGroup_2"/>
+  <buttongroup name="buttonGroup"/>
  </buttongroups>
 </ui>

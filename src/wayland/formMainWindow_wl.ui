@@ -952,6 +952,10 @@ QPushButton:hover {
    border: 2px solid #0078d7; /* Hebt den Rahmen farblich hervor */
    background-color: #e5f1fb;
 }
+QPushButton::pressed {
+    background-color: lightgray;
+    color: black;
+}
 </string>
                   </property>
                   <property name="text">
@@ -3101,7 +3105,7 @@ QPushButton:hover {
  </resources>
  <connections/>
  <buttongroups>
-  <buttongroup name="buttonGroup"/>
   <buttongroup name="buttonGroup_2"/>
+  <buttongroup name="buttonGroup"/>
  </buttongroups>
 </ui>
