@@ -8,6 +8,8 @@ on:
 
 env:
   QT_VERSION: '6.11.3'
+  QT_ARCH: 'win64_msvc2022_64'
+  QT_ROOT: 'D:\a\vokoscreenNG\Qt'
   GST_VERSION: '1.28.10'
   GST_ROOT: 'C:\gstreamer'
   AQT_HOST: 'github.com'
@@ -35,23 +37,28 @@ jobs:
         with:
           python-version: '3.13'
 
-      - name: Install aqtinstall (Qt 6.11 fix)
+      - name: Cache Qt ${{ env.QT_VERSION }}
+        id: cache-qt
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.QT_ROOT }}
+          key: qt-${{ env.QT_VERSION }}-${{ env.QT_ARCH }}-multimedia-networkauth
+
+      - name: Install Qt ${{ env.QT_VERSION }} (MSVC)
+        if: steps.cache-qt.outputs.cache-hit != 'true'
         shell: pwsh
         run: |
           python -m pip install --upgrade pip
           python -m pip install "git+https://${{ env.AQT_HOST }}/${{ env.AQT_REPO }}"
+          python -m aqt install-qt windows desktop ${{ env.QT_VERSION }} ${{ env.QT_ARCH }} --autodesktop --outputdir "${{ env.QT_ROOT }}" --modules qtmultimedia qtnetworkauth --external 7z
 
-      - name: Install Qt ${{ env.QT_VERSION }} (MSVC)
-        uses: jurplel/install-qt-action@v4
-        with:
-          version: ${{ env.QT_VERSION }}
-          host: 'windows'
-          target: 'desktop'
-          arch: 'win64_msvc2022_64'
-          modules: 'qtmultimedia qtnetworkauth'
-          setup-python: 'false'
-          aqtsource: "git+https://${{ env.AQT_HOST }}/${{ env.AQT_REPO }}"
-          extra: '--external 7z'
+      - name: Set Qt Environment
+        shell: pwsh
+        run: |
+          $qtDir = "${{ env.QT_ROOT }}\${{ env.QT_VERSION }}\msvc2022_64"
+          echo "$qtDir\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          echo "Qt6_DIR=$qtDir" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          echo "QTDIR=$qtDir" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Cache GStreamer ${{ env.GST_VERSION }} (MSVC)
         id: cache-gst
