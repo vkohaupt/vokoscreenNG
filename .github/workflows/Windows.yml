@@ -7,7 +7,6 @@ on:
     branches: [ '3.0' ]
 
 env:
-  APP_VERSION: '3.0.0'
   QT_VERSION: '6.11.3'
   QT_ARCH: 'win64_msvc2022_64'
   QT_ROOT: 'D:\a\vokoscreenNG\Qt'
@@ -23,6 +22,22 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Extract App Version from global.cpp
+        shell: pwsh
+        run: |
+          $globalFile = Get-ChildItem -Path "src" -Filter "global.cpp" -Recurse | Select-Object -First 1
+          if (-not $globalFile) {
+            throw "global.cpp wurde unter src/ nicht gefunden."
+          }
+          $content = Get-Content -Path $globalFile.FullName -Raw
+          if ($content -match 'QString\s+version\s*=\s*"([^"]+)"') {
+            $appVersion = $matches[1]
+            echo "Gefundene Version: $appVersion"
+            echo "APP_VERSION=$appVersion" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          } else {
+            throw "QString version konnte in $($globalFile.FullName) nicht gefunden werden."
+          }
 
       - name: Setup MSVC (x64)
         uses: ilammy/msvc-dev-cmd@v1
@@ -117,7 +132,7 @@ jobs:
           ArchitecturesAllowed=x64compatible
           ArchitecturesInstallIn64BitMode=x64compatible
           OutputDir=installer_out
-          OutputBaseFilename=vokoscreenNG-${{ env.APP_VERSION }}-windows-msvc-x64-setup
+          OutputBaseFilename=vokoscreenNG-${{ env.APP_VERSION }}-win64
           Compression=lzma2
           SolidCompression=yes
           WizardStyle=modern
@@ -147,11 +162,11 @@ jobs:
       - name: Upload Portable ZIP Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vokoscreenNG-${{ env.APP_VERSION }}-windows-msvc-x64-portable
+          name: vokoscreenNG-${{ env.APP_VERSION }}-win64-portable
           path: dist/
 
       - name: Upload Windows Installer Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vokoscreenNG-${{ env.APP_VERSION }}-windows-msvc-x64-installer
-          path: installer_out/*.exe
+          name: vokoscreenNG-${{ env.APP_VERSION }}-win64-installer
+          path: installer_out/vokoscreenNG-${{ env.APP_VERSION }}-win64.exe
