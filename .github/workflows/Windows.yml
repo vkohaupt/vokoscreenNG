@@ -31,6 +31,7 @@ jobs:
           arch: 'win64_msvc2022_64'
           modules: 'qtmultimedia qtnetworkauth'
           tools: 'qt.tools.jom'
+          aqtversion: 'git+https://github.com'
           extra: '--external 7z'
 
       - name: Cache GStreamer ${{ env.GST_VERSION }} (MSVC)
