@@ -1,4 +1,4 @@
-name: Build vokoscreenNG (Windows MSVC - Branch 3.0)
+name: Build Windows
 
 on:
   push:
