@@ -1,4 +1,4 @@
-name: Build vokoscreenNG (Windows MSVC - Branch 3.0)
+name: Build Windows
 
 on:
   push:
@@ -9,7 +9,7 @@ on:
 env:
   QT_VERSION: '6.11.3'
   GST_VERSION: '1.28.10'
-  GST_ROOT: 'C:\gstreamer\1.0\msvc_x86_64'
+  GST_ROOT: 'C:\gstreamer'
 
 jobs:
   build:
@@ -22,6 +22,17 @@ jobs:
         with:
           arch: x64
 
+      - name: Setup Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install aqtinstall (Qt 6.11 fix)
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "git+https://github.com/miurahr/aqtinstall.git"
+
       - name: Install Qt ${{ env.QT_VERSION }} (MSVC + jom)
         uses: jurplel/install-qt-action@v4
         with:
@@ -31,14 +42,15 @@ jobs:
           arch: 'win64_msvc2022_64'
           modules: 'qtmultimedia qtnetworkauth'
           tools: 'qt.tools.jom'
-          aqtversion: 'git+https://github.com'
+          setup-python: 'false'
+          aqtsource: 'git+https://github.com/miurahr/aqtinstall.git'
           extra: '--external 7z'
 
       - name: Cache GStreamer ${{ env.GST_VERSION }} (MSVC)
         id: cache-gst
         uses: actions/cache@v4
         with:
-          path: C:\gstreamer
+          path: ${{ env.GST_ROOT }}
           key: gst-win-msvc-x86_64-${{ env.GST_VERSION }}
 
       - name: Download & Install GStreamer ${{ env.GST_VERSION }} (MSVC)
@@ -46,14 +58,11 @@ jobs:
         shell: pwsh
         run: |
           $baseUrl = "https://freedesktop.org{{ env.GST_VERSION }}/msvc"
-          $runtimeMsi = "gstreamer-1.0-msvc-x86_64-${{ env.GST_VERSION }}.msi"
-          $develMsi   = "gstreamer-1.0-devel-msvc-x86_64-${{ env.GST_VERSION }}.msi"
+          $installerExe = "gstreamer-1.0-msvc-x86_64-${{ env.GST_VERSION }}.exe"
 
-          Invoke-WebRequest -Uri "$baseUrl/$runtimeMsi" -OutFile $runtimeMsi
-          Invoke-WebRequest -Uri "$baseUrl/$develMsi"   -OutFile $develMsi
+          Invoke-WebRequest -Uri "$baseUrl/$installerExe" -OutFile $installerExe
 
-          Start-Process msiexec.exe -Wait -ArgumentList "/i `"$runtimeMsi`" /qn ADDLOCAL=ALL INSTALLDIR=C:\gstreamer"
-          Start-Process msiexec.exe -Wait -ArgumentList "/i `"$develMsi`" /qn ADDLOCAL=ALL INSTALLDIR=C:\gstreamer"
+          Start-Process -FilePath ".\$installerExe" -Wait -ArgumentList "/VERYSILENT /NORESTART /ALLUSERS /TYPE=devel /DIR=`"${{ env.GST_ROOT }}`""
 
       - name: Set GStreamer Environment
         shell: pwsh
