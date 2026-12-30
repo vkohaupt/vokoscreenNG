@@ -7,6 +7,7 @@ on:
     branches: [ '3.0' ]
 
 env:
+  APP_VERSION: '3.0.0'
   QT_VERSION: '6.11.3'
   QT_ARCH: 'win64_msvc2022_64'
   QT_ROOT: 'D:\a\vokoscreenNG\Qt'
@@ -92,7 +93,7 @@ jobs:
           qmake ..\src\vokoscreenNG.pro CONFIG+=release
           jom -j $env:NUMBER_OF_PROCESSORS
 
-      - name: Deploy & Package Artifact
+      - name: Deploy & Package Portable Folder
         shell: pwsh
         run: |
           mkdir dist
@@ -102,8 +103,55 @@ jobs:
           mkdir dist\lib
           xcopy /E /I /Q "${{ env.GST_ROOT }}\lib\gstreamer-1.0" dist\lib\gstreamer-1.0\
 
-      - name: Upload Windows Build
+      - name: Build Windows Installer (Inno Setup)
+        shell: pwsh
+        run: |
+          mkdir installer_out
+          $issContent = @"
+          [Setup]
+          AppName=vokoscreenNG
+          AppVersion=${{ env.APP_VERSION }}
+          AppPublisher=Volker Kohaupt
+          DefaultDirName={autopf}\vokoscreenNG
+          DefaultGroupName=vokoscreenNG
+          ArchitecturesAllowed=x64compatible
+          ArchitecturesInstallIn64BitMode=x64compatible
+          OutputDir=installer_out
+          OutputBaseFilename=vokoscreenNG-${{ env.APP_VERSION }}-windows-msvc-x64-setup
+          Compression=lzma2
+          SolidCompression=yes
+          WizardStyle=modern
+          UninstallDisplayIcon={app}\vokoscreenNG.exe
+
+          [Languages]
+          Name: "english"; MessagesFile: "compiler:Default.isl"
+          Name: "german"; MessagesFile: "compiler:Languages\German.isl"
+
+          [Tasks]
+          Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+
+          [Files]
+          Source: "dist\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+          [Icons]
+          Name: "{group}\vokoscreenNG"; Filename: "{app}\vokoscreenNG.exe"
+          Name: "{autodesktop}\vokoscreenNG"; Filename: "{app}\vokoscreenNG.exe"; Tasks: desktopicon
+
+          [Run]
+          Filename: "{app}\vokoscreenNG.exe"; Description: "{cm:LaunchProgram,vokoscreenNG}"; Flags: nowait postinstall skipifsilent
+          "@
+
+          Set-Content -Path "vokoscreenNG.iss" -Value $issContent -Encoding UTF8
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "vokoscreenNG.iss"
+
+      - name: Upload Portable ZIP Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: vokoscreenNG-3.0-windows-msvc-x64
+          name: vokoscreenNG-${{ env.APP_VERSION }}-windows-msvc-x64-portable
           path: dist/
+
+      - name: Upload Windows Installer Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vokoscreenNG-${{ env.APP_VERSION }}-windows-msvc-x64-installer
+          path: installer_out/*.exe
