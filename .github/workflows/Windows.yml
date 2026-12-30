@@ -21,7 +21,7 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Extract App Version from global.cpp
         shell: pwsh
@@ -49,13 +49,13 @@ jobs:
         run: choco install jom -y
 
       - name: Setup Python 3.13
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.13'
 
       - name: Cache Qt ${{ env.QT_VERSION }}
         id: cache-qt
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ env.QT_ROOT }}
           key: qt-${{ env.QT_VERSION }}-${{ env.QT_ARCH }}-multimedia-networkauth
@@ -78,7 +78,7 @@ jobs:
 
       - name: Cache GStreamer ${{ env.GST_VERSION }} (MSVC)
         id: cache-gst
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ env.GST_ROOT }}
           key: gst-win-msvc-x86_64-${{ env.GST_VERSION }}
@@ -160,13 +160,13 @@ jobs:
           & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "vokoscreenNG.iss"
 
       - name: Upload Portable ZIP Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: vokoscreenNG-${{ env.APP_VERSION }}-win64-portable
           path: dist/
 
       - name: Upload Windows Installer Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: vokoscreenNG-${{ env.APP_VERSION }}-win64-installer
           path: installer_out/vokoscreenNG-${{ env.APP_VERSION }}-win64.exe
