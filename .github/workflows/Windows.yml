@@ -26,6 +26,10 @@ jobs:
         with:
           arch: x64
 
+      - name: Install jom
+        shell: pwsh
+        run: choco install jom -y
+
       - name: Setup Python 3.13
         uses: actions/setup-python@v5
         with:
@@ -37,7 +41,7 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install "git+https://${{ env.AQT_HOST }}/${{ env.AQT_REPO }}"
 
-      - name: Install Qt ${{ env.QT_VERSION }} (MSVC + jom)
+      - name: Install Qt ${{ env.QT_VERSION }} (MSVC)
         uses: jurplel/install-qt-action@v4
         with:
           version: ${{ env.QT_VERSION }}
@@ -45,7 +49,6 @@ jobs:
           target: 'desktop'
           arch: 'win64_msvc2022_64'
           modules: 'qtmultimedia qtnetworkauth'
-          tools: 'jom'
           setup-python: 'false'
           aqtsource: "git+https://${{ env.AQT_HOST }}/${{ env.AQT_REPO }}"
           extra: '--external 7z'
