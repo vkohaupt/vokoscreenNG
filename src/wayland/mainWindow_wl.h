@@ -18,7 +18,7 @@
 #include "QvkImageFromTabs_wl.h"
 #include "QvkCameraController_wl.h"
 #include "QvkAudioPipewireController_wl.h"
-//#include "QvkHelpBrowser_wl.h"
+#include "QvkHelpBrowser_wl.h"
 
 #include <QMainWindow>
 #include <QWidget>
@@ -52,7 +52,7 @@ public:
     QvkSpezialSlider *sliderWaitBeforeSnapshot;
     QvkSystray_wl *vkSystray;
     QvkCameraController_wl *vkCameraController_wl = nullptr;
-//    QvkHelpBrowser_wl *vkHelpBrowser_wl;
+    QvkHelpBrowser_wl *vkHelpBrowser_wl;
 
 private:
     QvkSettings_wl vkSettings_wl;

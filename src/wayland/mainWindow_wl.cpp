@@ -405,9 +405,9 @@ QvkMainWindow_wl::QvkMainWindow_wl( QWidget *parent, Qt::WindowFlags f )
 
     vkLicenses = new QvkLicenses( ui->pushButtonLicense );
     vkImageFromTabs_wl = new QvkImageFromTabs_wl(ui);
-//    vkHelpBrowser_wl = new QvkHelpBrowser_wl();
-//    vkHelpBrowser_wl->set_GuiUi(ui);
-//    vkHelpBrowser_wl->set_init();
+    vkHelpBrowser_wl = new QvkHelpBrowser_wl();
+    vkHelpBrowser_wl->set_GuiUi(ui);
+    vkHelpBrowser_wl->set_init();
 
     // Misc
     videoFileSystemWatcher = new QFileSystemWatcher();

@@ -44,7 +44,7 @@ include(audio/audiopipewire_wl.pri)
 include(convert/convert_wl.pri)
 
 # Help
-#include(helpBrowser/helpBrowser_wl.pri)
+include(helpBrowser/helpBrowser_wl.pri)
 
 # Systray
 include(systray/systray_wl.pri)
