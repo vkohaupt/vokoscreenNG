@@ -31,7 +31,7 @@ jobs:
         shell: pwsh
         run: |
           python -m pip install --upgrade pip
-          python -m pip install "git+https://github.com/miurahr/aqtinstall.git"
+          python -m pip install "git+https://github.com"
 
       - name: Install Qt ${{ env.QT_VERSION }} (MSVC + jom)
         uses: jurplel/install-qt-action@v4
@@ -41,9 +41,9 @@ jobs:
           target: 'desktop'
           arch: 'win64_msvc2022_64'
           modules: 'qtmultimedia qtnetworkauth'
-          tools: 'qt.tools.jom'
+          tools: 'jom'
           setup-python: 'false'
-          aqtsource: 'git+https://github.com/miurahr/aqtinstall.git'
+          aqtsource: 'git+https://github.com'
           extra: '--external 7z'
 
       - name: Cache GStreamer ${{ env.GST_VERSION }} (MSVC)
@@ -93,3 +93,4 @@ jobs:
         with:
           name: vokoscreenNG-3.0-windows-msvc-x64
           path: dist/
+
