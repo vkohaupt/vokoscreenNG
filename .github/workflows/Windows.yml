@@ -1,0 +1,85 @@
+name: Build vokoscreenNG (Windows MSVC - Branch 3.0)
+
+on:
+  push:
+    branches: [ '3.0' ]
+  pull_request:
+    branches: [ '3.0' ]
+
+env:
+  QT_VERSION: '6.11.3'
+  GST_VERSION: '1.28.10'
+  GST_ROOT: 'C:\gstreamer\1.0\msvc_x86_64'
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup MSVC (x64)
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Install Qt ${{ env.QT_VERSION }} (MSVC + jom)
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          host: 'windows'
+          target: 'desktop'
+          arch: 'win64_msvc2022_64'
+          modules: 'qtmultimedia qtnetworkauth'
+          tools: 'qt.tools.jom'
+          extra: '--external 7z'
+
+      - name: Cache GStreamer ${{ env.GST_VERSION }} (MSVC)
+        id: cache-gst
+        uses: actions/cache@v4
+        with:
+          path: C:\gstreamer
+          key: gst-win-msvc-x86_64-${{ env.GST_VERSION }}
+
+      - name: Download & Install GStreamer ${{ env.GST_VERSION }} (MSVC)
+        if: steps.cache-gst.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          $baseUrl = "https://freedesktop.org{{ env.GST_VERSION }}/msvc"
+          $runtimeMsi = "gstreamer-1.0-msvc-x86_64-${{ env.GST_VERSION }}.msi"
+          $develMsi   = "gstreamer-1.0-devel-msvc-x86_64-${{ env.GST_VERSION }}.msi"
+
+          Invoke-WebRequest -Uri "$baseUrl/$runtimeMsi" -OutFile $runtimeMsi
+          Invoke-WebRequest -Uri "$baseUrl/$develMsi"   -OutFile $develMsi
+
+          Start-Process msiexec.exe -Wait -ArgumentList "/i `"$runtimeMsi`" /qn ADDLOCAL=ALL INSTALLDIR=C:\gstreamer"
+          Start-Process msiexec.exe -Wait -ArgumentList "/i `"$develMsi`" /qn ADDLOCAL=ALL INSTALLDIR=C:\gstreamer"
+
+      - name: Set GStreamer Environment
+        shell: pwsh
+        run: |
+          echo "${{ env.GST_ROOT }}\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          echo "GSTREAMER_1_0_ROOT_MSVC_X86_64=${{ env.GST_ROOT }}\" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Configure & Build (qmake + jom)
+        shell: pwsh
+        run: |
+          mkdir build
+          cd build
+          qmake ..\src\vokoscreenNG.pro CONFIG+=release
+          jom -j $env:NUMBER_OF_PROCESSORS
+
+      - name: Deploy & Package Artifact
+        shell: pwsh
+        run: |
+          mkdir dist
+          copy build\release\vokoscreenNG.exe dist\
+          windeployqt --release dist\vokoscreenNG.exe
+          copy "${{ env.GST_ROOT }}\bin\*.dll" dist\
+          mkdir dist\lib
+          xcopy /E /I /Q "${{ env.GST_ROOT }}\lib\gstreamer-1.0" dist\lib\gstreamer-1.0\
+
+      - name: Upload Windows Build
+        uses: actions/upload-artifact@v4
+        with:
+          name: vokoscreenNG-3.0-windows-msvc-x64
+          path: dist/
