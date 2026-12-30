@@ -96,17 +96,17 @@ jobs:
       - name: Deploy & Package Portable Folder
         shell: pwsh
         run: |
-          mkdir dist
-          copy build\release\vokoscreenNG.exe dist\
-          windeployqt --release dist\vokoscreenNG.exe
-          copy "${{ env.GST_ROOT }}\bin\*.dll" dist\
-          mkdir dist\lib
-          xcopy /E /I /Q "${{ env.GST_ROOT }}\lib\gstreamer-1.0" dist\lib\gstreamer-1.0\
+          New-Item -ItemType Directory -Force -Path "dist\lib\gstreamer-1.0" | Out-Null
+          Copy-Item "build\release\vokoscreenNG.exe" "dist\"
+          windeployqt --release --no-compiler-runtime "dist\vokoscreenNG.exe"
+          Copy-Item "${{ env.GST_ROOT }}\bin\*.dll" "dist\"
+          Copy-Item "${{ env.GST_ROOT }}\lib\gstreamer-1.0\*.dll" "dist\lib\gstreamer-1.0\"
+          Get-ChildItem -Path "dist" -Include *.pdb,*.lib,*.a,*.exp -Recurse | Remove-Item -Force
 
       - name: Build Windows Installer (Inno Setup)
         shell: pwsh
         run: |
-          mkdir installer_out
+          New-Item -ItemType Directory -Force -Path "installer_out" | Out-Null
           $issContent = @"
           [Setup]
           AppName=vokoscreenNG
