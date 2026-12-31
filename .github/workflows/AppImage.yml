@@ -70,7 +70,6 @@ jobs:
             pipewire-tools \
             libva2 \
             libva-drm2
-
       # 2. Kompilieren mit qmake6 und Installation ins AppDir
       - name: Build with qmake6
         run: |
@@ -78,16 +77,14 @@ jobs:
           qmake6
           make -j$(nproc)
           make INSTALL_ROOT=$(pwd)/AppDir install
-
-      # 3. linuxdeploy herunterladen
       - name: Download and Run linuxdeploy
         run: |
-          wget https://github.com
+          # 1. Herunterladen der echten Binärdatei über den direkten Release-Link
+          wget https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
           chmod +x linuxdeploy-x86_64.AppImage
-          wget https://github.com
+          wget https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage
           chmod +x linuxdeploy-plugin-qt-x86_64.AppImage
           mv linuxdeploy-plugin-qt-x86_64.AppImage /usr/bin/linuxdeploy-plugin-qt
-
       # 4a. Nur AppDir vorbereiten (ohne zu packen)
       - name: Prepare AppDir
         shell: bash
@@ -104,7 +101,6 @@ jobs:
             --icon-file src/applications/vokoscreenNG.png \
             --executable src/vokoscreenNG
 
-      # 4b. GStreamer, Wayland & Custom AppRun einbinden
       - name: Bundle GStreamer, Wayland & Custom AppRun
         shell: bash
         env:
@@ -142,7 +138,7 @@ jobs:
           # 4. linuxdeploy EINMALIG entpacken
           ./linuxdeploy-x86_64.AppImage --appimage-extract > /dev/null
 
-          # 5. Alle --library Argumente für GStreamer & Wayland-Plugins sammeln
+          # 5. Alle --library Argumente für GStreamer & Wayland-Plugins sammeln (zieht restliche Sub-Libs nach usr/lib)
           LIB_ARGS=()
           for plugin in "$APPDIR/usr/lib/gstreamer-1.0"/*.so; do
             LIB_ARGS+=(--library "$plugin")
@@ -156,7 +152,7 @@ jobs:
           # linuxdeploy ausführen, um fehlende Unterabhängigkeiten in usr/lib zu ergänzen
           ./squashfs-root/AppRun --appdir "$APPDIR" "${LIB_ARGS[@]}" --verbosity 0
 
-          # 6. RPATH für alle kopierten Qt-Plugins korrigieren
+          # 6. RPATH für alle kopierten Qt-Plugins korrigieren, damit sie usr/lib finden
           PATCHELF="./squashfs-root/usr/bin/patchelf"
           if [ -x "$PATCHELF" ]; then
             find "$APPDIR/usr/plugins" -name "*.so" -exec "$PATCHELF" --set-rpath '$ORIGIN/../../lib' {} \;
@@ -183,8 +179,8 @@ jobs:
           exec "${HERE}/usr/bin/vokoscreenNG" "$@"
           EOF
           chmod +x "$APPDIR/AppRun"
-
-      # 4c. AppImage mit dynamischer Versionsnummer aus global.cpp packen
+          
+      # 4b. AppImage ohne AppStream-Hänger und ohne Output-Pufferung packen
       - name: Pack AppImage (Verbose)
         shell: bash
         env:
@@ -192,42 +188,36 @@ jobs:
           APPIMAGE_EXTRACT_AND_RUN: 1
         run: |
           ulimit -n 4096
-
-          echo "=== Lese Versionsnummer aus src/global.cpp ==="
-          VERSION=$(grep -oP 'QString version\s*=\s*"\K[^"]+' src/global.cpp)
-          if [ -z "$VERSION" ]; then
-            echo "Fehler: Konnte Versionsnummer nicht aus src/global.cpp auslesen!"
-            exit 1
-          fi
-          OUTPUT_NAME="vokoscreenNG-${VERSION}-${ARCH}.AppImage"
-          echo "Ziel-Dateiname: $OUTPUT_NAME"
-
           echo "=== Lade AppImage Runtime vorab per wget ==="
-          wget -q https://github.com
-
+          wget -q https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64
           echo "=== Prüfe AppDir Größe ==="
           du -sh src/AppDir
-
           echo "=== Entpacke linuxdeploy ==="
           ./linuxdeploy-x86_64.AppImage --appimage-extract > /dev/null
-
           echo "=== Starte appimagetool (ohne AppStream-Check & mit lokaler Runtime) ==="
+          VERSION=$(grep -oP 'QString version = "\K[^"]+' src/global.cpp)
+          echo "APP_VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "=== Erkannte Version: $VERSION ==="
+          APPIMAGE_FILE="vokoscreenNG-${VERSION}-x86_64.AppImage"
           stdbuf -oL -eL ./squashfs-root/plugins/linuxdeploy-plugin-appimage/appimagetool-prefix/usr/bin/appimagetool \
             --no-appstream \
             --runtime-file runtime-x86_64 \
             --comp gzip \
             --verbose \
-            src/AppDir "$OUTPUT_NAME" 2>&1 | stdbuf -oL tr '\r' '\n'
+            src/AppDir "$APPIMAGE_FILE" 2>&1 | stdbuf -oL tr '\r' '\n'
+          sha256sum "$APPIMAGE_FILE" > "${APPIMAGE_FILE}.sha256"
 
-      # 4d. Temporäre Build-Tools vor dem Upload entfernen
+      # 4c. Temporäre Build-Tools vor dem Upload entfernen
       - name: Cleanup Build Tools
         run: |
           rm -f linuxdeploy-x86_64.AppImage runtime-x86_64
           rm -rf squashfs-root
-
+            
       # 5. Artefakt sichern
       - name: Upload Artifact
         uses: actions/upload-artifact@v7
         with:
-          name: vokoscreenNG-openSUSE-Leap16-AppImage
-          path: "*.AppImage"
+          name: vokoscreenNG-${{ env.APP_VERSION }}-AppImage
+          path: |
+            *.AppImage
+            *.AppImage.sha256
