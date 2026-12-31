@@ -217,7 +217,11 @@ jobs:
       - name: Upload Artifact
         uses: actions/upload-artifact@v7
         with:
-          name: vokoscreenNG-${{ env.APP_VERSION }}-AppImage
-          path: |
-            *.AppImage
-            *.AppImage.sha256
+          path: vokoscreenNG-${{ env.APP_VERSION }}-x86_64.AppImage
+          archive: false
+
+      - name: Upload SHA256 Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          path: vokoscreenNG-${{ env.APP_VERSION }}-x86_64.AppImage.sha256
+          archive: false
