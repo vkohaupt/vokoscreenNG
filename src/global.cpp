@@ -26,7 +26,7 @@
 
 namespace global
 {
-    QString version = "4.11.2";
+    QString version = "5.0.0";
     QString name = "vokoscreenNG";
     QString nameOutput = "[" + name + "]";
     int showclickCounter = 0;
