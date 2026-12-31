@@ -117,6 +117,9 @@ jobs:
           Copy-Item "${{ env.GST_ROOT }}\bin\*.dll" "dist\"
           Copy-Item "${{ env.GST_ROOT }}\lib\gstreamer-1.0\*.dll" "dist\lib\gstreamer-1.0\"
           Get-ChildItem -Path "dist" -Include *.pdb,*.lib,*.a,*.exp -Recurse | Remove-Item -Force
+          Get-ChildItem -Path "dist" -Filter "*.dll" -Recurse | Where-Object {
+            $_.Name -match '^(gst)?(openh264|x264|x265|theora)([-.]|\.dll$)' -and $_.Name -notmatch 'enc'
+          } | Remove-Item -Force
 
       - name: Build Windows Installer (Inno Setup)
         shell: pwsh
