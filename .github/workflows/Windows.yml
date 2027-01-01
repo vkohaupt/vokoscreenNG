@@ -116,6 +116,8 @@ jobs:
           windeployqt --release --no-compiler-runtime "dist\vokoscreenNG.exe"
           Copy-Item "${{ env.GST_ROOT }}\bin\*.dll" "dist\"
           Copy-Item "${{ env.GST_ROOT }}\lib\gstreamer-1.0\*.dll" "dist\lib\gstreamer-1.0\"
+          Copy-Item "$env:VCToolsRedistDir\x64\Microsoft.VC*.CRT\*.dll" "dist\"
+          Copy-Item "$env:VCToolsRedistDir\x64\Microsoft.VC*.OpenMP\*.dll" "dist\" -ErrorAction SilentlyContinue
           Get-ChildItem -Path "dist" -Include *.pdb,*.lib,*.a,*.exp -Recurse | Remove-Item -Force
           Get-ChildItem -Path "dist" -Filter "*.dll" -Recurse | Where-Object {
             $_.Name -match '^(gst|lib)?(openh264|x264|x265|theora)' -and $_.Name -notmatch 'enc'
