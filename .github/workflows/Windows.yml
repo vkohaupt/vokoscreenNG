@@ -119,9 +119,6 @@ jobs:
           Copy-Item "$env:VCToolsRedistDir\x64\Microsoft.VC*.CRT\*.dll" "dist\"
           Copy-Item "$env:VCToolsRedistDir\x64\Microsoft.VC*.OpenMP\*.dll" "dist\" -ErrorAction SilentlyContinue
           Get-ChildItem -Path "dist" -Include *.pdb,*.lib,*.a,*.exp -Recurse | Remove-Item -Force
-          Get-ChildItem -Path "dist" -Filter "*.dll" -Recurse | Where-Object {
-            ($_.Name -match '^(gst|lib)?(openh264|x264|x265|x256)') -and ($_.Name -notmatch 'openh264enc')
-          } | Remove-Item -Force
 
       - name: Build Windows Installer (Inno Setup)
         shell: pwsh
