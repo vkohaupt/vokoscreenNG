@@ -172,3 +172,4 @@ jobs:
         with:
           name: vokoscreenNG-${{ env.APP_VERSION }}-win64-installer
           path: installer_out/vokoscreenNG-${{ env.APP_VERSION }}-win64.exe
+          archive: false
