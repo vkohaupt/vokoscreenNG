@@ -118,7 +118,7 @@ jobs:
           Copy-Item "${{ env.GST_ROOT }}\lib\gstreamer-1.0\*.dll" "dist\lib\gstreamer-1.0\"
           Copy-Item "$env:VCToolsRedistDir\x64\Microsoft.VC*.CRT\*.dll" "dist\"
           Copy-Item "$env:VCToolsRedistDir\x64\Microsoft.VC*.OpenMP\*.dll" "dist\" -ErrorAction SilentlyContinue
-          Get-ChildItem -Path "dist" -Include *.pdb,*.lib,*.a,*.exp -Recurse | Remove-Item -Force
+          Get-ChildItem -Path "dist" -Include *.pdb,*.lib,*.a,*.exp,openh264-7.dll,x264*.dll,x265.dll -Recurse | Remove-Item -Force
 
       - name: Build Windows Installer (Inno Setup)
         shell: pwsh
