@@ -341,9 +341,6 @@ QvkMainWindow::QvkMainWindow(QWidget *parent) : QMainWindow(parent),
         ui->pushButton_log_refresh->click();
     } );
 
-    ui->tabWidgetSideBar->tabBar()->hide();
-    ui->toolButtonScreencast->click();
-
     // Bar for start, stop etc.
     connect( ui->pushButtonStart, SIGNAL( clicked(bool) ), ui->pushButtonStart,       SLOT( setEnabled(bool) ) );
     connect( ui->pushButtonStart, SIGNAL( clicked(bool) ), ui->pushButtonStop,        SLOT( setDisabled(bool) ) );
@@ -785,6 +782,9 @@ QvkMainWindow::QvkMainWindow(QWidget *parent) : QMainWindow(parent),
     // End Profiles
 
     connect( ui->pushButton_log_refresh, SIGNAL( clicked(bool) ), this, SLOT( slot_log_refresh() ) );
+
+    ui->tabWidgetSideBar->tabBar()->hide();
+    ui->toolButtonScreencast->click();
 }
 
 
